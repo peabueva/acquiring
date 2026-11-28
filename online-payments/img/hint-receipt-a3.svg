@@ -1,0 +1,10 @@
+<svg width="170" height="131" viewBox="0 0 170 131" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g stroke="#6A6F79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 118H160"/>
+<g transform="rotate(-4 68.0 56.0)"><path d="M46 18H90V94L85.6 90L81.2 94L76.8 90L72.4 94L68.0 90L63.6 94L59.2 90L54.8 94L50.4 90L46.0 94Z" fill="#fff"/><path d="M56 46H86"/><path d="M56 56H78"/><path d="M56 66H86"/><path d="M56 76H72"/><path d="M56 90H72"/><path d="M56 100H72"/><path d="M74 76H80"/><path d="M74 86H80"/></g>
+<g transform="translate(28 118) scale(1.6)" stroke-width="0.94"><path d="M4 -32H46L50 -8H0Z" fill="#fff"/><rect x="10" y="-27" width="20" height="8" rx="1.5"/><path d="M36 -23H42"/><path d="M10 -14H16M22 -14H28M34 -14H40"/><path d="M0 -8H50V0H0Z" fill="#fff"/></g>
+<g transform="translate(112 50) scale(1.0)" stroke-width="1.50"><path d="M2 0H30C35 0 38 -3.7 38 -8C38 -12.4 34.5 -15.8 30.2 -15.6C29 -21.2 24.1 -25.2 18.4 -25.2C12.6 -25.2 7.9 -21.3 6.7 -15.8C2.8 -15.5 0 -12.1 0 -8C0 -3.6 -1.2 0 2 0Z" fill="#fff"/><path d="M12.5 -11.5L17 -7L24.5 -14.5" stroke="#3E8EF7" stroke-width="2.00"/></g>
+<path d="M130 14V22M126 18H134"/>
+<path d="M20 33V39M17 36H23"/>
+</g>
+</svg>

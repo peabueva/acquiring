@@ -1,0 +1,21 @@
+<svg width="170" height="131" viewBox="0 0 170 131" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Вариант Б: физическая касса или облачная -->
+  <g stroke="#6A6F79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 118H160"/>
+    <!-- касса с выходящим чеком -->
+    <path d="M44 30H70V58" fill="#fff"/>
+    <path d="M44 30V58"/>
+    <path d="M49 38H65M49 45H61M49 52H65"/>
+    <path d="M22 58H92L98 104H16Z" fill="#fff"/>
+    <rect x="30" y="64" width="40" height="14" rx="2"/>
+    <path d="M30 86H38M44 86H52M58 86H66M30 94H38M44 94H52M58 94H66"/>
+    <path d="M16 104H98V118H16Z" fill="#fff"/>
+    <path d="M78 66H86"/>
+    <!-- «или» -->
+    <path d="M110 70H118" stroke-dasharray="2 3"/>
+    <!-- облако с чеком -->
+    <path d="M126 92H150C155 92 158 88.3 158 84C158 79.6 154.5 76.2 150.2 76.4C149 70.8 144.1 66.8 138.4 66.8C132.6 66.8 127.9 70.7 126.7 76.2C122.8 76.5 120 79.9 120 84C120 88.4 122.8 92 126 92Z" fill="#fff"/>
+    <path d="M133 80.5L137.5 85L145 77.5" stroke="#3E8EF7" stroke-width="2"/>
+    <path d="M140 28V36M136 32H144"/>
+  </g>
+</svg>

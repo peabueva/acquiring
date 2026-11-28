@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подсказка «Чеки при оплате от физлиц» — варианты</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/tokens.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  body { margin: 0; padding: 28px 36px; font-family: var(--font-font-family-default), sans-serif; color: var(--text-text-color); background: #fff; -webkit-font-smoothing: antialiased; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+  h2 { margin: 28px 0 12px; font-size: 16px; font-weight: 600; }
+  .lead { margin: 0 0 8px; font-size: 14px; color: var(--text-label_text-color); }
+  .grid { display: grid; grid-template-columns: repeat(2, 570px); gap: 16px; }
+  .box { position: relative; background: #f8f8f8; border-radius: 12px; padding: 20px 0 4px; }
+  .box--cur { box-shadow: inset 0 0 0 2px #5fc6c4; }
+  .tag { position: absolute; left: 20px; top: -10px; font-size: 12px; color: #fff; background: #999; border-radius: 10px; padding: 2px 8px; }
+  .box--cur .tag { background: #5fc6c4; }
+  /* подсказка — как в демо */
+  .hint { display: flex; gap: 16px; align-items: flex-end; width: 530px; min-height: 131px; margin: 0 0 16px 20px; }
+  .hint__text { flex: none; width: 344px; }
+  .hint__title { margin: 0 0 20px; font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -.24px; }
+  .hint__desc { margin: 0 0 12px; font-size: 15px; line-height: 18px; letter-spacing: -.2115px; }
+  .hint__link { height: 24px; font-size: 14px; color: var(--text-link_text-color); display: inline-flex; gap: 6px; align-items: center; }
+  .hint__link i { font-style: normal; font-family: "cbuc-icons"; font-size: 16px; }
+  .hint__img { width: 170px; height: 131px; flex: none; object-fit: contain; }
+</style>
+</head>
+<body>
+<h1>Подсказка «Чеки при оплате от физлиц» — варианты</h1>
+<p class="lead">Внизу экрана «Начните прием оплаты». Картинки — контурные, в стиле подсказок демо эквайринга.</p>
+
+<h2>Картинка</h2>
+<div class="grid" id="imgs"></div>
+
+<h2>Текст</h2>
+<div class="grid" id="texts"></div>
+
+<script>
+const TITLE = 'Чеки при оплате от физлиц';
+const CUR = 'Для приема оплаты от физлиц нужно регистрировать чеки. Подключите кассу в Saby или облачную кассу от ЮKassa';
+const IMGS = [
+  ['Итоговая — от дизайнера', 'img/hint-receipt.svg', 1],
+  ['А1. Касса — чек — облако', 'img/hint-receipt-a1.svg'],
+  ['А2. Чек и два значка', 'img/hint-receipt-a2.svg'],
+  ['А3. Чек выходит из кассы, рядом облако', 'img/hint-receipt-a3.svg'],
+  ['А4. Чек над кассой и облаком', 'img/hint-receipt-a4.svg'],
+  ['Б. Касса или облако', 'img/hint-receipt-kkt.svg'],
+  ['В. Чек на телефоне покупателя', 'img/hint-receipt-phone.svg'],
+  ['Г. Зарегистрированный чек с QR', 'img/hint-receipt-check.svg'],
+];
+const TEXTS = [
+  ['1', TITLE, CUR, 1],
+  ['2', 'Нужна касса для чеков', 'По закону на каждую оплату от физлица нужен чек. Подключите в Saby свою кассу или облачную — тогда покупать кассу не придется'],
+  ['3', 'Чеки для оплат от физлиц', 'Без кассы принимать оплату от физлиц нельзя. Есть касса — подключите ее в Saby. Нет — подключите облачную'],
+  ['4', 'Чеки для оплат от физлиц', 'Чтобы принимать оплату от физлиц, регистрируйте чеки: через свою кассу в Saby или через облачную, если покупать кассу не хотите'],
+];
+const hint = (t, d, img) => `<div class="hint"><div class="hint__text"><p class="hint__title">${t}</p><p class="hint__desc">${d}</p>
+  <a class="hint__link">Узнать детали <i>&#xEB1C;</i></a></div><img class="hint__img" src="${img}" alt=""></div>`;
+document.getElementById('imgs').innerHTML = IMGS.map(([n, src, cur]) => `<div class="box${cur ? ' box--cur' : ''}"><span class="tag">${n}${cur ? ' — сейчас в демо' : ''}</span>${hint(TITLE, CUR, src)}</div>`).join('');
+document.getElementById('texts').innerHTML = TEXTS.map(([n, t, d, cur]) => `<div class="box${cur ? ' box--cur' : ''}"><span class="tag">Текст ${n}${cur ? ' — сейчас в демо' : ''}</span>${hint(t, d, IMGS[0][1])}</div>`).join('');
+</script>
+</body>
+</html>

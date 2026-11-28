@@ -1,0 +1,22 @@
+<svg width="170" height="131" viewBox="0 0 170 131" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Вариант Г: только чек с QR и отметкой «зарегистрирован» -->
+  <g stroke="#6A6F79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 118H156"/>
+    <g transform="rotate(5 85 64)">
+      <path d="M58 12H112V112L106.6 108L101.2 112L95.8 108L90.4 112L85 108L79.6 112L74.2 108L68.8 112L63.4 108L58 112Z" fill="#fff"/>
+      <path d="M68 24H102"/>
+      <path d="M68 33H90"/>
+      <path d="M68 46H84M94 46H102"/>
+      <path d="M68 54H84M94 54H102"/>
+      <path d="M68 62H84M94 62H102"/>
+      <path d="M68 72H102"/>
+      <rect x="68" y="80" width="20" height="20" rx="2"/>
+      <path d="M72 84H76V88H72ZM80 84H84V88H80ZM72 92H76V96H72ZM80 92H84V96H80Z"/>
+    </g>
+    <!-- отметка -->
+    <circle cx="118" cy="92" r="13" fill="#fff" stroke="#3E8EF7"/>
+    <path d="M112 92L116.5 96.5L124.5 88.5" stroke="#3E8EF7" stroke-width="2"/>
+    <path d="M40 30V40M35 35H45"/>
+    <path d="M132 22V28M129 25H135"/>
+  </g>
+</svg>

@@ -3,6 +3,7 @@
 ## Ссылки
 
 - Демо: https://peabueva.github.io/acquiring/
+- Демо «Настройка онлайн-оплаты в SabyDocs»: https://peabueva.github.io/acquiring/online-payments/ (папка `online-payments/`, свой README и план)
 - Репозиторий: https://github.com/peabueva/acquiring
 - Макет Figma: https://www.figma.com/design/GT0D3bbOekTyLM6KqvElaz/ (страница «Главная страница»; компонент «ДОГОВОР» — node-id=29823-237281)
 - Макет Figma «Эквайринг. Мастер подключения договоров» (новые блоки карточки): https://www.figma.com/design/9n4SEirpv2VthLPHq5UVJA/?node-id=21337-133130

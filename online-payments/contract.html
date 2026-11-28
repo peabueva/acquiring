@@ -1,0 +1,1700 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Компонент «ДОГОВОР» (из демо эквайринга) — для встраивания</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/tokens.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/demo-frame/demo-frame.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/tumbler/tumbler.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/close-button/close-button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/back/back.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/switch/switch.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/button/button.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  .stage { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; } /* как в Figma: иконки и текст тоньше на Mac */
+  body {
+    background: var(--background-default_background-color, #fff);
+    font-family: var(--font-font-family-default), sans-serif;
+    color: var(--text-text-color);
+  }
+  .stage {
+    position: absolute; left: 0; top: 0; width: 1024px; height: 768px; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--border-pale_border-color);
+    background: #e9eaee; /* нет токена: подложка сцены, компонент показан отдельно */
+  }
+
+  /* ===== Компонент «ДОГОВОР» (Figma 29823:237281) ===== */
+  .contract {
+    position: absolute; right: 0; top: 0; width: 602px; height: 768px; display: flex;
+    background: var(--background-unaccented_background-color);
+    box-shadow: -6px 0 11px rgba(0,0,0,.11), 0 -2px 4px rgba(0,0,0,.02); /* нет токена: тень из макета */
+  }
+  .contract[hidden] { display: none; }
+  .contract__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .contract__body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 0 0 24px var(--offset-offset_s); }
+  .contract__foot { flex: none; }
+
+  /* Скролл как в Saby (Controls/scroll): нативная полоса скрыта, своя полоса поверх контента,
+     видна при наведении на область; ширина 4px, при наведении на полосу — 10px */
+  .scroll { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .scroll > .contract__body { scrollbar-width: none; }
+  .scroll > .contract__body::-webkit-scrollbar { display: none; }
+  .vsb { position: absolute; top: 0; right: 0; bottom: 0; box-sizing: border-box; padding: var(--components-scrollbar-padding_scrollbar);
+    width: calc(4px + 2 * var(--components-scrollbar-padding_scrollbar)); visibility: hidden; transition: width .3s ease-in-out; z-index: 2; }
+  .scroll:hover > .vsb, .vsb.is-drag { visibility: visible; }
+  .vsb:hover, .vsb.is-drag { width: calc(10px + 2 * var(--components-scrollbar-padding_scrollbar)); }
+  .vsb[hidden] { display: none; }
+  .vsb__thumb { position: relative; width: 100%; border-radius: 100px; background: rgba(205, 205, 205, .8); /* нет токена: цвет ползунка Saby */ }
+
+  /* Шапка стартового экрана */
+  .head { height: 46px; flex: none; display: flex; align-items: center; padding: 0 12px 2px var(--offset-offset_xl); }
+  .head--start { padding: 0 0 0 var(--offset-offset_xl); } /* Figma «выбор типа»: шапка 46, переключатель вплотную к тулбару */
+  .head__title {
+    flex: 1 1 0; margin: 0; font-size: var(--font-font-size-font-size_4xl);
+    font-weight: 600; /* нет токена */ letter-spacing: -0.282px; line-height: 1;
+  }
+  /* Шапка вложенного экрана: подпись-раздел + «назад» с заголовком */
+  .crumb { height: 46px; flex: none; display: flex; align-items: center; padding: 0 0 0 var(--offset-offset_xl);
+    font-size: var(--font-font-size-font-size_m); color: var(--text-label_text-color); }
+  .backrow { flex: none; height: 32px; box-sizing: border-box; padding: 4px 0; } /* Figma BackButton: 32 высотой, заголовок с x20 */
+  .backrow .back { font-weight: 600; /* нет токена */ }
+
+  .caption {
+    margin: 0; padding: var(--offset-offset_s) var(--offset-offset_m) var(--offset-offset_2xs);
+    font-size: var(--font-font-size-font-size_l); font-weight: 400; line-height: 20px;
+    color: var(--text-label_text-color); letter-spacing: -0.2115px;
+  }
+  .card { background: var(--background-background-color); border-radius: 16px; /* нет токена */ }
+  .menu-card { padding: 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .menu-sub { height: 32px; display: flex; align-items: center; padding: 0 10px;
+    font-size: var(--font-font-size-font-size_l); color: var(--text-label_text-color); letter-spacing: -0.2115px; }
+  .contract .menu-card > .menu-sub { margin: -6px 0; } /* в макете вокруг «Дополнительно» нет промежутка 6px */
+
+  /* Пункт меню (BricksMenu/itemMenu) — в ui-kit нет, по макету */
+  .menu-item {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; align-items: flex-start;
+    padding: 0 16px 0 var(--offset-offset_m); border-radius: 16px; /* нет токена */
+    min-height: 48px; /* BricksMenu/itemMenu в макете — 48 */
+  }
+  .menu-item:hover { background: var(--components-dropdownpopup-item_hover_background-color_menu); }
+  .menu-item__icon, .method__icon {
+    flex: none; width: 24px; height: 24px; font-family: var(--icon-font-family-m_icon_font-family);
+    font-size: var(--icon-icon_size-icon-size_m); line-height: 24px; color: var(--icon-secondary_icon-color); text-align: center;
+  }
+  .menu-item__icon { margin: 4px var(--offset-offset_s) 0 0; }
+  .menu-item__text { flex: 1 1 0; min-width: 0; padding: 7px 0 var(--components-popup-menu-item_padding-bottom_menu);
+    display: flex; flex-direction: column; gap: var(--offset-offset_3xs); }
+  .menu-item__title { font-size: var(--font-font-size-font-size_l); letter-spacing: -0.2115px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-item__desc { font-size: var(--font-font-size-font-size_xs); letter-spacing: -0.1692px; color: var(--text-unaccented_text-color); }
+
+  /* Плашки банков (плашка банка) — по макету: 267×56, r12, отступ 12 */
+  .banks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .contract__body > .banks:first-child { margin-top: 8px; } /* Figma «блоки»: отступ 8 сверху, когда нет подзаголовка */
+  .bank {
+    all: unset; box-sizing: border-box; height: 56px; padding: 12px; display: flex; align-items: center; gap: 12px;
+    background: var(--background-background-color); border-radius: 12px; /* нет токена */
+    font-size: var(--font-font-size-font-size_l); letter-spacing: -0.2115px; cursor: default;
+  }
+  .bank[data-go] { cursor: pointer; }
+  .bank:hover { background: var(--background-hover_background-color); }
+  .bank img { width: 32px; height: 32px; object-fit: contain; flex: none; }
+  /* Вариант «иконки 24»: плашка 48, логотип 24, шрифт 15 */
+  .banks-s .bank { height: 48px; }
+  .banks-s .bank img { width: 24px; height: 24px; }
+  .bank__stub { width: 32px; height: 32px; flex: none; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
+    background: #333; color: #fff; font-weight: 600; /* нет токена: заглушка логотипа «Долями» */ }
+
+  /* Карточки способа оплаты (выбор типа) — 542×63, r12 */
+  .methods { display: flex; flex-direction: column; gap: 8px; }
+  .contract__body > .methods:first-child { margin-top: 8px; } /* Figma: первая карточка с y86 */
+  .method {
+    all: unset; box-sizing: border-box; padding: 12px 12px 12px 16px; display: flex; align-items: flex-start; gap: 16px; /* Figma: иконка x24, текст x64 */
+    background: var(--background-background-color); border-radius: 12px; /* нет токена */ cursor: default;
+  }
+  .method[data-go] { cursor: pointer; }
+  .method:hover { background: var(--background-hover_background-color); }
+  .method__icon { margin-top: 6px; }
+  .method__title { font-size: var(--font-font-size-font-size_l); letter-spacing: -0.2115px; }
+  .method__desc { margin-top: 4px; font-size: var(--font-font-size-font-size_m); color: var(--components-list-placeholder_text-color_list); /* Figma #AAB0C1 */ letter-spacing: -0.1974px; }
+
+  /* Список организаций (терминал) */
+  .orgs { padding: 8px 0; margin-left: -8px; border-radius: 0 8px 0 0; /* Figma «Реестр»: во всю ширину, скруглён только правый верхний */ }
+  .org {
+    all: unset; box-sizing: border-box; width: 100%; height: 31px; padding: 0 12px 1px 16px; display: flex; align-items: center; gap: 0;
+    cursor: default;
+  }
+  .org[data-go] { cursor: pointer; }
+  .org:hover { background: var(--background-hover_background-color); }
+  .org__name { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; font-size: var(--font-font-size-font-size_m); }
+  .org__n { min-width: 0; max-width: 250px; overflow: hidden; text-overflow: ellipsis; }
+  .org__name small { flex: none; font-size: var(--font-font-size-font-size_xs); color: var(--text-unaccented_text-color); }
+  .org__num { font-size: var(--font-font-size-font-size_xs); color: var(--text-unaccented_text-color); }
+  .org__nums { display: flex; gap: 12px; flex: none; }
+
+  /* Шапка выбора компании: раздел + эквайер + поиск */
+  .crumb__acq { margin-left: 12px; }
+  .search {
+    margin-left: auto; margin-right: 4px; width: 182px; height: 24px; box-sizing: border-box; display: flex; align-items: center;
+    padding: 0 6px 0 8px; border: 1px solid var(--border-pale_border-color); border-radius: 12px; /* нет токена */
+    background: var(--background-background-color);
+  }
+  .search input { all: unset; flex: 1 1 0; min-width: 0; font-size: var(--font-font-size-font-size_m); color: var(--text-text-color); }
+  .search input::placeholder { color: var(--text-label_text-color); }
+  .search i { font-style: normal; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-secondary_icon-color); }
+
+  /* Дерево компаний и точек продаж */
+  .tree { padding: 6px 0; border-radius: 12px; /* нет токена */ }
+  .node {
+    box-sizing: border-box; width: 100%; display: flex; align-items: flex-start; cursor: default;
+    padding: 5px 12px 5px 38px; min-height: 31px;
+  }
+  .node:hover { background: var(--background-hover_background-color); }
+  .node[data-go] { cursor: pointer; }
+  .node--company { align-items: center; }
+  .node--child { padding-left: 56px; }
+  .node__exp { all: unset; width: 16px; margin: 0 10px 0 -26px; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-secondary_icon-color); cursor: pointer; text-align: center; }
+  .node__title { font-size: var(--font-font-size-font-size_l); letter-spacing: -0.2115px; }
+  .node__addr { margin-top: 3px; font-size: var(--font-font-size-font-size_xs); color: var(--text-unaccented_text-color); }
+  .tree__empty { padding: 12px 38px; font-size: var(--font-font-size-font-size_m); color: var(--text-unaccented_text-color); }
+
+  /* ===== Карточка договора ===== */
+  .crumb__icon { font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-label_icon-color); margin-right: 6px; }
+  .crumb__company { margin-left: 12px; }
+  /* Кнопки ✓ / ✎ — как в Saby (bu.sabyd.ru): правый край кнопки на 12px от правого края блока */
+  .crumb .crumb__action { margin-left: auto; margin-right: 12px; }
+  .save-btn {   /* Figma Button_01: filled, success, круг 26, иконка e75e 16 белая, тень 0 0 3 */
+    all: unset; box-sizing: border-box; cursor: pointer; width: 26px; height: 26px; border-radius: 100px; display: flex; align-items: center; justify-content: center;
+    background: var(--background-contrast-success_color); color: var(--icon-contrast_icon-color);
+    font-family: "cbuc-icons"; font-size: 16px; line-height: 16px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .1)); /* нет токена: тень из макета */
+  }
+  .save-btn:hover { background: var(--background-contrast-success_hover_color); }
+  .save-btn:active { background: var(--background-contrast-success_active_color); }
+  .edit-btn {   /* linkButton, только иконка 24, цвет secondary, при наведении secondary_hover; без подложки */
+    all: unset; box-sizing: border-box; cursor: pointer; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+    font-family: "cbuc-icons"; font-size: 16px; line-height: 16px; /* Figma Button_02: 26×26, e660 cbuc-icons 16 */
+    color: var(--icon-secondary_icon-color); transition: color .1s;
+  }
+  .crumb .edit-btn { margin-right: 12px; }
+  .edit-btn:hover, .edit-btn:active { color: var(--icon-secondary_hover_icon-color); }
+
+  .cblocks { display: flex; flex-direction: column; gap: 8px; }
+  /* Блоки карточки — как в Saby: r12, отступы 16 сверху/снизу и 12 по бокам, строки 24, зазор 8 */
+  .cblock { background: var(--background-background-color); border-radius: 12px; /* нет токена */ padding: 12px; display: flex; flex-direction: column; gap: 8px; letter-spacing: -0.1974px; }
+  .cblocks > .cblock:first-child { padding-top: 16px; gap: 12px; } /* Figma: первый блок 16/12, остальные 12 со всех сторон */
+  .cblock > .bankhead + .cblock__row { margin-top: 8px; } /* от шапки банка до полей — 20 */
+  .cblock--list { padding: 12px; gap: 8px; }
+  .cblock__row { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: var(--font-font-size-font-size_m); }
+  .lbl { color: var(--text-label_text-color); flex: none; }
+  .lbl--w { width: 55px; } /* Figma «_Метки» 55 + промежуток 8 → поле с x83 */
+  .info-i { font-style: normal; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-label_icon-color); cursor: help; }
+  .link { all: unset; cursor: pointer; color: var(--text-link_text-color); }
+  .link:hover { color: var(--text-link_hover_text-color); }
+  .is-view .link--edit { color: var(--text-text-color); cursor: default; }
+
+  .bankhead { display: flex; align-items: center; gap: 12px; }
+  .bankhead img { width: 40px; height: 40px; flex: none; }
+  .bankhead__name { font-size: var(--font-font-size-font-size_4xl); font-weight: 600; /* нет токена */ letter-spacing: -0.28px; flex: none; }
+  .uline { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; height: 24px; border-bottom: 1px solid var(--border-pale_border-color);
+    font-size: var(--font-font-size-font-size_m); color: var(--text-text-color); }
+  .uline::placeholder { color: var(--components-input-placeholder-color_inputtext); }
+  .uline:focus { border-bottom-color: var(--text-label_text-color); }
+  .uline--note { font-size: var(--font-font-size-font-size_l); }
+  /* Строка «Договор № … от …» — как на проде: поле номера тянется до «от» */
+  /* Реквизиты терминала (Figma «Мастер подключения договоров», ДОГОВОР_терминал/Пустой):
+     «№ договора (мерчанта)» → поле → «от» → дата 62 → календарь, зазоры 8; ниже подсказка 13px */
+  .cblocks > .cblock--req:first-child { gap: 16px; } /* строка договора на 20px ниже линии примечания, как в макете */
+  .contract-no { gap: 8px; }
+  .contract-no__num { flex: 1 1 0; }
+  .contract-no .uline--date { width: 62px; text-align: center; font-variant-numeric: tabular-nums; } /* как в макете: по центру; точки маски — на местах точек даты (цифровые пробелы) */
+  .contract-no .contract-no__cal { width: 16px; text-align: center; cursor: pointer; }
+  .is-view .contract-no__cal { display: none; } /* в просмотре календаря нет: дата в 12 px от края блока */
+  .contract-no .uline--date::placeholder { color: var(--text-text-color); }
+  /* Строка банка (новый макет): название 20, крестик 16, примечание 15, меню справа; общая линия снизу */
+  .cblock > .btn--outlined { --btn-bd-r: var(--border-unaccented_border-color); } /* «Подключить»: серая рамка, как в макете */
+  .bankhead__line { flex: 1 1 0; min-width: 0; height: 36px; box-sizing: border-box; display: flex; align-items: center; /* Figma: поле 36, линия снизу */
+    border-bottom: 1px solid #d2d6da; /* нет токена: цвет линии из макета */ }
+  .bankhead__clear { all: unset; cursor: pointer; margin: 0 10px 0 2px; padding-top: 4px; line-height: 1; font-family: "cbuc-icons"; font-size: 16px; color: var(--text-readonly_text-color); }
+  .bankhead__clear:hover { color: var(--text-unaccented_text-color); }
+  .bankhead__note { all: unset; flex: 1 1 0; min-width: 0; padding-top: 4px; font-size: var(--font-font-size-font-size_l); color: var(--text-text-color); }
+  .bankhead__line--view { border-bottom-color: transparent; }
+  .bankhead__line--plain .bankhead__note { margin-left: 10px; }
+  .bankhead__line--view .bankhead__clear { display: none; }
+  .bankhead__line--view .bankhead__note { margin-left: 12px; } /* в просмотре: от названия банка до примечания 12 */
+  span.bankhead__note { line-height: 18px; color: var(--text-unaccented_text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .is-view .cblock--req .cblock__hint { display: none; } /* в просмотре подсказка под номером договора не нужна */
+  .bankhead__note::placeholder { color: #aab0c1; /* нет токена: цвет подсказки из макета */ }
+  .bankhead__menu { all: unset; cursor: pointer; line-height: 1; align-self: center; font-family: "cbuc-icons"; font-size: 16px; color: var(--text-readonly_text-color); }
+  .bankhead__menu:hover { color: var(--text-unaccented_text-color); }
+  .cblock__hint { margin-top: 8px; font-size: var(--font-font-size-font-size_s, 13px); line-height: 16px; color: var(--text-unaccented_text-color); }
+  .cblock__hint .link { cursor: pointer; }
+  .uline--date { flex: none; width: 58px; }
+  .uline--pct { flex: none; width: 34px; text-align: right; }
+  .is-view .uline { pointer-events: none; } /* как на проде: в просмотре линия поля остаётся, ввод недоступен */
+  .note-view { font-size: var(--font-font-size-font-size_l); color: var(--text-unaccented_text-color); flex: 1 1 0; }
+  .bankhead > .note-view { padding-top: 4px; line-height: 18px; } /* Figma «просмотр карточки»: всё по центру строки 40, у примечания отступ 4 сверху — название и примечание на одной базовой линии, статус по центру */
+  .note-view--empty, .uline--note::placeholder { color: var(--components-list-placeholder_text-color_list); } /* Figma #AAB0C1 */
+  .link[data-pw] { color: var(--text-secondary_text-color); } /* Figma «Изменить» #313E78 */
+  .status { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 24px; box-sizing: border-box; padding: 0 10px 0 6px; border-radius: 12px; /* нет токена */
+    background: var(--background-success_background-color); font-size: var(--font-font-size-font-size_s, 13px); color: #656c87; /* Figma «статус» 89×24 */ }
+  .status::before { content: ""; width: 6px; height: 6px; margin: 0 3px; border-radius: 3px; background: var(--icon-success_icon-color); }
+
+  .notice { padding: 12px; border-radius: 12px; /* нет токена */ background: var(--background-info_background-color);
+    font-size: var(--font-font-size-font-size_l); line-height: 18px; color: var(--text-label_text-color); }
+  .cblock > .notice { margin: 8px 0; } /* Figma: разделы карточки через 20 (12 + 8) */
+  .cblock > .cblock__row + .btn { margin-top: 8px; }
+  .cblock .btn { align-self: flex-start; }
+  .cblock .switch { --sw: 1; }
+  .cblock .switch__caption { color: var(--text-label_text-color); font-size: var(--font-font-size-font-size_m); }
+  .is-view .switch { opacity: .5; }
+  .cblock__title { font-size: 16px; line-height: 24px; height: 24px; display: flex; align-items: center; gap: 12px; }
+  .plus { all: unset; cursor: pointer; width: 36px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--background-contrast-pale_color); font-family: var(--icon-font-family-m_icon_font-family); font-size: 16px; color: var(--icon-icon-color); }
+  .plus { font-size: 0; }   /* значок из макета: SVG 16×16 (Figma icon_plus), цвет — icon-color */
+  .plus::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22wrap%22%3E%0A%3Cpath id=%22icon%22 d=%22M16 8C16 8.55229 15.5523 9 15 9H9V15C9 15.5523 8.55229 16 8 16C7.44772 16 7 15.5523 7 15V9H1C0.447715 9 0 8.55229 0 8C0 7.44772 0.447715 7 1 7H7V1C7 0.447715 7.44772 0 8 0C8.55229 0 9 0.447715 9 1V7H15C15.5523 7 16 7.44772 16 8Z%22 fill=%22%23333333%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 16px no-repeat; mask: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22wrap%22%3E%0A%3Cpath id=%22icon%22 d=%22M16 8C16 8.55229 15.5523 9 15 9H9V15C9 15.5523 8.55229 16 8 16C7.44772 16 7 15.5523 7 15V9H1C0.447715 9 0 8.55229 0 8C0 7.44772 0.447715 7 1 7H7V1C7 0.447715 7.44772 0 8 0C8.55229 0 9 0.447715 9 1V7H15C15.5523 7 16 7.44772 16 8Z%22 fill=%22%23333333%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 16px no-repeat; }
+  .plus:hover { background: var(--background-hover_background-color); }
+  /* Комиссия (по макету): «Комиссия» 16, поле 35px с линией, «%» и «по договору» 14 цвета метки, зазоры 8/6/6/6 */
+  .cblock--fee { gap: 6px; }
+  .fee { display: flex; align-items: center; height: 24px; }
+  .fee__title { font-size: 16px; margin-right: 8px; }
+  .fee__input { flex: none; width: 35px; text-align: right; border-bottom-color: #d2d6da; /* нет токена: цвет линии поля из макета */ margin-right: 6px; }
+  .fee .lbl { font-size: var(--font-font-size-font-size_m); margin-right: 6px; }
+  .cblock__desc { margin: -2px 0; font-size: var(--font-font-size-font-size_m); line-height: 21px; color: var(--components-list-placeholder_text-color_list); /* Figma: строки 17 через 4, #AAB0C1 */ }
+  .cblock__desc .info-i { line-height: 1; vertical-align: -2px; }
+  .cblock__empty { color: var(--components-list-placeholder_text-color_list); }
+  .term-row { display: flex; align-items: center; gap: 8px; min-height: 31px; padding-left: 0; /* Figma: строка 31, номер через 8 */ font-size: var(--font-font-size-font-size_m); }
+  .term-row__id { color: var(--text-label_text-color); }
+  .term-row__del { all: unset; cursor: pointer; margin-left: auto; width: 24px; height: 24px; text-align: center; line-height: 24px;
+    font-family: var(--icon-font-family-m_icon_font-family); font-size: 24px; color: var(--icon-danger_icon-color); visibility: hidden; }
+  .term-row:hover .term-row__del { visibility: visible; }
+  .contract__body:not(.is-view) .term-row:hover { background: var(--background-hover_background-color); } /* как на проде: подсветка строки в редактировании */
+  .term-row { margin: 0 -12px; padding: 0 12px; }
+  .term-row__del:hover { color: var(--icon-danger_hover_icon-color); }
+  /* Строка добавления терминала (Figma 8504:26560, Opened) */
+  .term-edit { display: flex; align-items: center; justify-content: space-between; height: 31px; margin: 0 -12px; padding: 0 2px 0 8px; background: var(--background-active_background-color, #eff1f5); }
+  .term-edit__l, .term-edit__r { display: flex; align-items: center; gap: 8px; position: relative; }
+  .term-edit__pt { all: unset; box-sizing: border-box; cursor: pointer; width: 249px; height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; background: #fff; border-bottom: 1px solid var(--components-input-border-color_inputtext, #ccc); font-size: 14px; color: var(--text-text-color, #000); }
+  .term-edit__pt.is-empty { color: var(--components-input-placeholder-color_inputtext, rgba(137,145,169,.6)); }
+  .term-edit__pt::after { content: ""; width: 16px; height: 16px; background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22%26%23208%3B%26%23145%3B%26%23209%3B%26%23131%3B%26%23209%3B%26%23128%3B%26%23208%3B%26%23179%3B%26%23208%3B%26%23181%3B%26%23209%3B%26%23128%3B%22%3E%0A%3Cpath id=%22Vector%22 d=%22M14 4.5C14 4.2347 13.7987 4 13.5714 4H2.42857C2.20125 4 2 4.23478 2 4.5C2 4.76522 2.20125 5 2.42857 5H13.5714C13.7987 5 14 4.7653 14 4.5ZM13.5714 8C13.7987 8 14 8.23471 14 8.5C14 8.76528 13.7987 9 13.5714 9H2.42857C2.20124 9 2 8.7652 2 8.5C2 8.23479 2.20124 8 2.42857 8H13.5714ZM13.5714 12C13.7988 12 14 12.2348 14 12.5C14 12.7652 13.7988 13 13.5714 13H2.42857C2.20117 13 2 12.7651 2 12.5C2 12.2349 2.20117 12 2.42857 12H13.5714Z%22 fill=%22%23CCCCCC%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 16px no-repeat; }
+  .term-edit__id { all: unset; cursor: pointer; font-size: 14px; color: var(--text-label_text-color, #8991a9); }
+  .term-edit__in { width: 110px; height: 24px; border: 0; border-bottom: 1px solid var(--components-input-border-color_inputtext, #ccc); background: #fff; padding: 0 4px; font: inherit; font-size: 14px; outline: none; }
+  .term-edit__pnt { position: absolute; left: 267px; top: 18.5px; width: 4px; height: 4px; background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%224%22 height=%224%22 viewBox=%220 0 4 4%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Ccircle id=%22point%22 cx=%222%22 cy=%222%22 r=%221.5%22 fill=%22%2366CCCC%22 stroke=%22%2366CCCC%22/%3E%0A%3C/svg%3E") center / 4px no-repeat; pointer-events: none; }
+  .term-edit__ok { all: unset; cursor: pointer; width: 24px; height: 24px; border-radius: 100px; background: var(--background-contrast-success_color, #12a12c); filter: drop-shadow(0 0 3px rgba(0,0,0,.1));
+    display: flex; align-items: center; justify-content: center; font-family: "cbuc-icons"; font-size: 16px; color: #fff; }
+  .term-edit__x { all: unset; cursor: pointer; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2228%22 height=%2228%22 viewBox=%220 0 28 28%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22_closeButton%22%3E%0A%3Cpath id=%22Vector%22 d=%22M19.7917 18.875C19.9306 18.9861 20 19.1389 20 19.3333C20 19.5278 19.9306 19.6806 19.7917 19.7917C19.7361 19.875 19.6667 19.9306 19.5833 19.9583C19.5 19.9861 19.4167 20 19.3333 20C19.25 20 19.1667 19.9861 19.0833 19.9583C19 19.9306 18.9306 19.875 18.875 19.7917L14 14.9583L9.125 19.7917C9.06944 19.875 9 19.9306 8.91667 19.9583C8.83333 19.9861 8.75 20 8.66667 20C8.58333 20 8.5 19.9861 8.41667 19.9583C8.33333 19.9306 8.26389 19.875 8.20833 19.7917C8.06944 19.6806 8 19.5278 8 19.3333C8 19.1389 8.06944 18.9861 8.20833 18.875L13.0417 14L8.20833 9.125C8.06944 9.01389 8 8.86111 8 8.66667C8 8.47222 8.06944 8.31944 8.20833 8.20833C8.31944 8.06944 8.47222 8 8.66667 8C8.86111 8 9.01389 8.06944 9.125 8.20833L14 13.0417L18.875 8.20833C18.9861 8.06944 19.1389 8 19.3333 8C19.5278 8 19.6806 8.06944 19.7917 8.20833C19.9306 8.31944 20 8.47222 20 8.66667C20 8.86111 19.9306 9.01389 19.7917 9.125L14.9583 14L19.7917 18.875Z%22 fill=%22%23656C87%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 28px no-repeat; }
+  /* «Кассовая ссылка» в редактировании (Figma 19779:123369): подсказка, поля на сером, «Опции записи» уголком справа */
+  .cblock--rec { padding-bottom: 0; }
+  .rec-hint { padding: 12px; border-radius: 12px; background: var(--background-secondary_background-color, #f5faff); font-size: 13px; line-height: 16px; letter-spacing: -0.1833px; color: var(--text-label_text-color, #8991a9); }
+  .rec { margin: 0 -12px; display: flex; flex-direction: column; align-items: flex-end; }
+  .rec__fields { align-self: stretch; display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 3px; background: var(--background-active_background-color, #eff1f5); }
+  .rec__f { height: 24px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 4px; background: #fff; border-bottom: 1px solid var(--components-input-border-color_inputtext, #ccc); font-size: 14px; }
+  .rec__in { flex: 1 1 0; min-width: 0; border: 0; outline: none; background: none; font: inherit; font-size: 14px; padding: 0; }
+  .rec__in::placeholder, .rec__ph { color: var(--components-input-placeholder-color_inputtext, rgba(137,145,169,.6)); }
+  .rec__wp { all: unset; cursor: pointer; color: var(--text-label_text-color, #8991a9); text-decoration: underline; text-underline-position: from-font; }
+  .rec__wp.is-set { color: var(--text-text-color); text-decoration: none; }
+  .rec__ic { margin-left: auto; width: 24px; text-align: right; font-style: normal; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-secondary_icon-color, #656c87); }
+  .rec__ic--menu { color: var(--icon-unaccented_icon-color, #ccc); }
+  .rec__opts { display: flex; align-items: center; gap: 12px; height: 31px; padding: 0 8px 0 6px; background: var(--background-active_background-color, #eff1f5); border-bottom-right-radius: 12px; position: relative; }
+  .rec__opts::before { content: ""; position: absolute; right: 100%; top: 0; width: 24px; height: 31px; background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2224%22 height=%2231%22 viewBox=%220 0 24 31%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cpath id=%22Polygon 1%22 d=%22M24 31V0H0L24 31Z%22 fill=%22%23EFF1F5%22/%3E%0A%3C/svg%3E") center / 100% 100% no-repeat; }
+  .rec__x { all: unset; cursor: pointer; width: 32px; height: 32px; background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22_closeButton%22%3E%0A%3Cpath id=%22Vector%22 d=%22M21.7917 20.875C21.9306 20.9861 22 21.1389 22 21.3333C22 21.5278 21.9306 21.6806 21.7917 21.7917C21.7361 21.875 21.6667 21.9306 21.5833 21.9583C21.5 21.9861 21.4167 22 21.3333 22C21.25 22 21.1667 21.9861 21.0833 21.9583C21 21.9306 20.9306 21.875 20.875 21.7917L16 16.9583L11.125 21.7917C11.0694 21.875 11 21.9306 10.9167 21.9583C10.8333 21.9861 10.75 22 10.6667 22C10.5833 22 10.5 21.9861 10.4167 21.9583C10.3333 21.9306 10.2639 21.875 10.2083 21.7917C10.0694 21.6806 10 21.5278 10 21.3333C10 21.1389 10.0694 20.9861 10.2083 20.875L15.0417 16L10.2083 11.125C10.0694 11.0139 10 10.8611 10 10.6667C10 10.4722 10.0694 10.3194 10.2083 10.2083C10.3194 10.0694 10.4722 10 10.6667 10C10.8611 10 11.0139 10.0694 11.125 10.2083L16 15.0417L20.875 10.2083C20.9861 10.0694 21.1389 10 21.3333 10C21.5278 10 21.6806 10.0694 21.7917 10.2083C21.9306 10.3194 22 10.4722 22 10.6667C22 10.8611 21.9306 11.0139 21.7917 11.125L16.9583 16L21.7917 20.875Z%22 fill=%22%23656C87%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 32px no-repeat; }
+  /* Меню выбора (Figma menu 19576:108951 / 9038:52345) */
+  .smenu { position: absolute; z-index: 7; background: #fff; border-radius: 8px; padding: 12px 8px; display: flex; flex-direction: column; gap: 6px;
+    filter: drop-shadow(0 0 23px rgba(0,0,0,.12)) drop-shadow(0 0 7.5px rgba(0,0,0,.12)); }
+  .smenu__it { display: flex; align-items: flex-start; padding: 0 16px 0 8px; border-radius: 16px; cursor: pointer; }
+  .smenu__it:hover { background: var(--components-dropdownpopup-item_hover_background-color_menu, #f2f6fc); }
+  .smenu__mk { width: 12px; height: 32px; margin-right: 2px; flex: none; }
+  .smenu__it.is-sel .smenu__mk { background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2212%22 height=%2212%22 viewBox=%220 0 12 12%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22_menu/Bricks/toggle%22%3E%0A%3Ccircle id=%22marker%22 cx=%226%22 cy=%226%22 r=%223%22 fill=%22%23CC3D00%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 12px no-repeat; }
+  .smenu__tx { padding: 7px 0 6px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .smenu__t { font-size: 16px; line-height: 19px; letter-spacing: -0.2256px; white-space: nowrap; color: var(--text-text-color, #000); }
+  .smenu__d { font-size: 12px; line-height: 15px; letter-spacing: -0.1692px; color: var(--text-unaccented_text-color, #999); }
+  .smenu__x { all: unset; cursor: pointer; position: absolute; right: -14px; top: 8px; width: 28px; height: 28px; border-radius: 100px; background: rgba(205,205,205,.8) url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2212%22 height=%2212%22 viewBox=%220 0 12 12%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cpath id=%22Vector%22 d=%22M11.7917 10.875C11.9306 10.9861 12 11.1389 12 11.3333C12 11.5278 11.9306 11.6806 11.7917 11.7917C11.7361 11.875 11.6667 11.9306 11.5833 11.9583C11.5 11.9861 11.4167 12 11.3333 12C11.25 12 11.1667 11.9861 11.0833 11.9583C11 11.9306 10.9306 11.875 10.875 11.7917L6 6.95833L1.125 11.7917C1.06944 11.875 1 11.9306 0.916667 11.9583C0.833333 11.9861 0.75 12 0.666667 12C0.583333 12 0.5 11.9861 0.416667 11.9583C0.333333 11.9306 0.263889 11.875 0.208333 11.7917C0.0694444 11.6806 0 11.5278 0 11.3333C0 11.1389 0.0694444 10.9861 0.208333 10.875L5.04167 6L0.208333 1.125C0.0694444 1.01389 0 0.861111 0 0.666667C0 0.472222 0.0694444 0.319444 0.208333 0.208333C0.319444 0.0694444 0.472222 0 0.666667 0C0.861111 0 1.01389 0.0694444 1.125 0.208333L6 5.04167L10.875 0.208333C10.9861 0.0694444 11.1389 0 11.3333 0C11.5278 0 11.6806 0.0694444 11.7917 0.208333C11.9306 0.319444 12 0.472222 12 0.666667C12 0.861111 11.9306 1.01389 11.7917 1.125L6.95833 6L11.7917 10.875Z%22 fill=%22white%22/%3E%0A%3C/svg%3E") center / 12px no-repeat; }
+
+  /* Подсказка внизу панели */
+  /* Подсказка внизу (Figma «Контент» 530×131 с x20, до низа 32; текст 344, промежуток 16, картинка 170) */
+  .hint { position: relative; display: flex; gap: 16px; align-items: flex-end; width: 530px; min-height: 131px; margin: 0 0 32px 20px; padding: 0; cursor: default; }
+  .hint[data-go] { cursor: pointer; }
+  .hint__text { flex: none; width: 344px; padding: 0; }
+  .hint__title { margin: 0 0 20px; font-size: 17px; line-height: 21px; font-weight: 600; /* нет токена */ letter-spacing: -0.24px; }
+  .hint__desc { margin: 0 0 12px; font-size: var(--font-font-size-font-size_l); line-height: 18px; letter-spacing: -0.2115px; }
+  .hint__link { height: 24px; font-size: var(--font-font-size-font-size_m); color: var(--text-link_text-color); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+  .hint__link i { font-style: normal; font-family: "cbuc-icons"; font-size: 16px; }
+  .hint__img { width: 170px; height: 131px; flex: none; object-fit: contain; }
+
+  /* Тулбар справа (Тулбар Saby Trade) — в ui-kit нет, по макету */
+  .side-toolbar { flex: none; width: 52px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .side-toolbar__bottom { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .round {
+    box-sizing: border-box; width: 32px; height: 32px; border-radius: 16px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: var(--background-contrast-pale_color);
+    border: 1px solid var(--border-pale_border-color); color: var(--icon-icon-color); font-family: "cbuc-icons"; font-size: 16px;
+  }
+  .round--date { font-family: var(--font-font-family-default); line-height: 10px; color: var(--text-text-color); }
+  .round--date b { font-size: 14px; font-weight: 400; }
+  .round--date small { font-size: 12px; }
+  .round--help { background: var(--background-info_hover_background-color); border-color: #e1dbff; /* нет токена */
+    color: var(--icon-info_icon-color); font-family: var(--icon-font-family-m_icon_font-family); font-size: 24px; }
+  /* Ховер кнопок тулбара (Figma: state=hover) — подложка темнее, рамка пропадает */
+  .round { cursor: pointer; }
+  .round:hover { background: var(--background-contrast-pale_hover_color); border-color: transparent; }
+  .round--help:hover { background: var(--background-info_active_background-color); color: var(--icon-info_hover_icon-color); }
+
+  /* ===== Страница «Эквайринг» (Первый вход) — окружение компонента ===== */
+  .page { position: absolute; inset: 0; display: flex; background: var(--background-unaccented_background-color); }
+  .acc { width: 200px; flex: none; background: #2c3e50; /* нет токена в ui-kit: navigation_background-color из макета */ }
+  .acc img { display: block; width: 200px; height: 768px; } /* аккордеон — картинкой из макета */
+  .pg { flex: 1 1 0; position: relative; }
+  /* Вкладки (tabs/gorizontal, Figma): 15px, активная Semi Bold primary + маркер 3px r4 под текстом; ширина под жирный текст */
+  .pg__tabs { position: absolute; right: 64px; top: 46px; display: flex; gap: 25px; font-size: var(--font-font-size-font-size_l); letter-spacing: -0.2115px; color: var(--text-secondary_text-color); }
+  .pg__tabs span { display: inline-grid; padding-top: 7px; height: 32px; box-sizing: border-box; cursor: pointer; }
+  .pg__tabs span::before { content: attr(data-t); font-weight: 600; visibility: hidden; height: 0; overflow: hidden; }
+  .pg__tabs span::after { content: ""; height: 3px; margin-top: 4px; border-radius: 4px; background: var(--extra-marker_color); opacity: 0; }
+  .pg__tabs span.is-active { font-weight: 600; color: var(--text-primary_text-color); }
+  .pg__tabs span.is-active::after { opacity: 1; }
+  /* Тулбар справа (Figma «тулбар» 52×768): «КВ» с точкой-уведомлением, информеры внизу */
+  .pg__user { position: absolute; right: 16px; top: 13px; font-size: 14px; font-weight: 600; color: var(--text-label_text-color); }
+  .pg__user::after { content: ""; position: absolute; left: -1px; top: 12px; width: 6px; height: 6px; border-radius: 50%;
+    background: #f47843; /* нет токена: точка уведомления из макета */ box-shadow: 0 0 0 1px var(--background-unaccented_background-color); }
+  .pg__tb { position: absolute; right: 10px; bottom: 6px; }
+  .pg__body { position: absolute; left: 64px; top: 178px; width: 644px; }
+  .pg__title { margin: 0 0 20px; line-height: 31px; font-size: 24px; font-weight: 400; color: var(--components-list-placeholder_text-color_list); letter-spacing: -0.34px; }
+  .chips { display: flex; gap: 8px; margin-bottom: 24px; }
+  .chip { all: unset; cursor: pointer; height: 32px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+    background: var(--background-background-color); border-radius: 16px; font-size: 15px; box-shadow: 0 0 0 1px var(--border-pale_border-color); }
+  .chip img { width: 24px; height: 24px; }
+  img[src$="payanyway.png"] { border-radius: 50%; } /* Figma «Монета_24»: лого PayAnyWay на белом фоне, обрезано в круг */
+  .chip--more { width: 32px; padding: 0; justify-content: center; font-family: var(--icon-font-family-m_icon_font-family); font-size: 24px; color: #333; /* макет */ }
+  .chip:hover { background: var(--background-hover_background-color); }
+  .chip--static { cursor: default; } /* Т-Банк, Сбер: перехода в прототипе нет, но ховер как у остальных плашек */
+  .pg__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pg__cols .caption { padding: 0 0 12px; font-size: 18px; line-height: 22px; letter-spacing: -0.25px; color: var(--components-list-placeholder_text-color_list); }
+  .pg__cols .menu-card { height: 290px; box-sizing: border-box; border-radius: 20px; padding-top: 11px; gap: 7px; }
+  .pg__cols .menu-item__desc { white-space: normal; }
+
+  /* ===== Представления страницы (Figma: разделы «Пустое», «Типовое», «Максимальное»), 1024×768 ===== */
+  .vw { flex: 1 1 0; display: flex; min-width: 0; background: var(--background-unaccented_background-color); }
+  .vw__main { width: 772px; flex: none; display: flex; flex-direction: column; }
+  .vw__head { height: 46px; display: flex; align-items: center; gap: 12px; padding-left: var(--offset-offset_m); }
+  .vw__head > :first-child { flex: 1 1 0; }
+  .add-btn { all: unset; cursor: pointer; width: 40px; height: 26px; border-radius: 100px; background: var(--extra-brand_color);
+    color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: "cbuc-icons"; font-size: 16px; }
+  .vw-search { margin-right: -8px; /* Figma: поиск вплотную к фильтру (4px) */  width: 300px; height: 26px; box-sizing: border-box; border: 1px solid var(--border-border-color); border-radius: 14px;
+    background: var(--background-background-color); display: flex; align-items: center; padding-left: var(--offset-offset_m); font-size: 14px; }
+  .vw-search span { flex: 1 1 0; color: var(--components-input-placeholder-color_inputtext); }
+  .vw-search b { height: 26px; margin: -1px -1px -1px 0; padding: 0 8px; border-radius: 100px; display: inline-flex; align-items: center; gap: 4px;
+    background: var(--background-same-secondary_same_background-color); font-weight: 400; color: var(--text-text-color); }
+  .vw-search b i { font-style: normal; font-family: "cbuc-icons"; font-size: 12px; color: var(--icon-label_icon-color); }
+  .vw-filter { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-family: "cbuc-icons24"; font-size: 24px; color: var(--icon-secondary_icon-color); }
+  .vw__tabs { height: 32px; display: flex; justify-content: flex-end; }
+  .vw__tab { padding: 0 12px; height: 32px; box-sizing: border-box; padding-top: 3px; display: flex; flex-direction: column; justify-content: center;
+    font-size: var(--font-font-size-font-size_l); color: var(--text-secondary_text-color); cursor: pointer; }
+  .vw__tab.is-active { font-weight: 600; color: var(--text-primary_text-color); }
+  .vw__tab.is-active span { box-shadow: 0 9px 0 -6px var(--extra-marker_color); }
+  .vw__body { flex: 1 1 0; min-height: 0; display: flex; }
+  .vw__master { width: 350px; flex: none; box-sizing: border-box; padding: 0 4px 24px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .vw__reg { flex: 1 1 0; min-width: 0; padding-left: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .vw-tb { width: 52px; flex: none; display: flex; flex-direction: column; align-items: center; padding: 12px 0 6px; box-sizing: border-box; }
+  .vw-tb__user { font-size: 14px; font-weight: 600; color: var(--text-label_text-color); height: 20px; }
+  .vw-tb__ic { width: 32px; height: 32px; margin-top: 6px; display: flex; align-items: center; justify-content: center;
+    font-family: "cbuc-icons24"; font-size: 24px; color: var(--icon-secondary_icon-color); }
+  .vw-tb__ic:first-of-type { margin-top: 14px; }
+  .vw-tb .side-toolbar__bottom { margin-top: auto; }
+  /* Карточка договора в мастере */
+  .dcard { background: var(--background-background-color); border-radius: var(--border-radius-border-radius_m, 12px); box-sizing: border-box; }
+  .dcard--head { height: 88px; padding: 11px 12px 18px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+  .dcard__row { display: flex; align-items: center; gap: 12px; height: 24px; }
+  .dcard__name { flex: 1 1 0; display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; letter-spacing: -0.25px; }
+  .dcard__name img { width: 24px; height: 24px; }
+  .dcard__ok { font-style: normal; font-family: "cbuc-icons"; font-size: 12px; color: var(--icon-success_icon-color, #298e3c); padding-top: 4px; }
+  .dcard__lbl { font-size: 14px; color: var(--text-label_text-color); padding-top: 2px; }
+  .dcard__cnt { display: flex; justify-content: space-between; align-items: center; height: 29px; }
+  .dcard__fee { display: flex; align-items: center; gap: 4px; padding-top: 7px; font-size: 13px; color: var(--text-unaccented_text-color); }
+  .dcard__fee i { font-style: normal; font-family: "cbuc-icons"; font-size: 14px; color: var(--icon-unaccented_icon-color, #ccc); }
+  .dcard__sum { display: flex; align-items: baseline; gap: 10px; font-size: 28px; font-weight: 600; letter-spacing: -0.39px; }
+  .dcard__sum small { font-size: 14px; font-weight: 400; color: var(--text-label_text-color); letter-spacing: 0; }
+  .dcard--list { padding: 12px 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .dcard--pts { padding-left: 16px; } .dcard--pts .dcard__title { margin-bottom: 4px; } /* Figma «1 договор»: список точек */
+  .dcard__title { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+  .dcard__plus { all: unset; cursor: pointer; height: 24px; padding: 0 10px; border-radius: 100px; background: var(--background-contrast-pale_color);
+    font-family: "cbuc-icons"; font-size: 16px; display: inline-flex; align-items: center; }
+  .dcard__hint { font-size: 14px; color: var(--components-list-placeholder_text-color_list); }
+  .dcard__item { font-size: 14px; line-height: 30px; }
+  .dcard__item small { font-size: 14px; color: var(--text-label_text-color); margin-left: 6px; }
+  /* Виджет «Динамика оплат» */
+  .dyn { position: relative; background: #fff; border-radius: 8px; box-shadow: 0 0 4px rgba(0,0,0,.06); /* тень shadow_c из макета */
+    height: 252px; flex: none; padding: 13px 12px 12px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; }
+  .dyn::before { content: ""; position: absolute; left: 0; top: 12px; width: 4px; height: 22px; border-radius: 0 2px 2px 0; background: var(--extra-brand_color); }
+  .dyn__title { margin: 0; height: 22px; font-size: 18px; font-weight: 600; letter-spacing: -0.25px; }
+  .dyn__in { flex: 1 1 0; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .dyn__empty { font-size: 14px; color: var(--components-list-placeholder_text-color_list); }
+  .chart { flex: 1 1 0; display: flex; gap: 12px; min-height: 0; }
+  .chart__y { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .chart__unit { font-size: 10px; font-weight: 600; color: var(--text-secondary_text-color); text-transform: uppercase; }
+  .chart__ticks { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-bottom: 15px;
+    font-size: 12px; color: var(--text-label_text-color); }
+  .chart__plot { flex: 1 1 0; position: relative; min-width: 0; }
+  .chart__grid { position: absolute; inset: 0; padding-top: 20px; padding-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .chart__grid > i { display: flex; align-items: center; height: 15px; } .chart__grid > i::before { content: ""; flex: 1; height: 1px; background: var(--border-border-color); }
+  .chart__x { border-top: 1px solid var(--border-unaccented_border-color, #d2d6da); display: flex; }
+  .chart__x span { position: relative; flex: 1 1 0; padding-top: 7px; text-align: center; font-size: 12px; color: var(--text-label_text-color); }
+  .chart__x span::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 4px; background: var(--border-unaccented_border-color, #d2d6da); }
+  .chart__x span:last-child::after { content: ""; position: absolute; right: 0; top: 0; width: 1px; height: 4px; background: var(--border-unaccented_border-color, #d2d6da); }
+  .chart__x span.is-off { color: var(--text-danger_text-color); }
+  .chart__graph { position: absolute; left: 0; right: 0; top: 28px; bottom: 23px; }
+  .chart__graph img { display: block; width: 100%; height: 100%; }
+  /* Реестр */
+  .reg { flex: 1 1 0; min-height: 0; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 0 8px rgba(0,0,0,.06); overflow: hidden; }
+  .reg--empty { padding: 32px 12px 20px 32px; }
+  .stub { padding: 16px 20px; border-radius: 16px; display: flex; flex-direction: column; gap: 8px;
+    background: radial-gradient(ellipse 110% 100% at 0 20%, rgba(0,133,242,.07), rgba(0,133,242,0) 100%), #fff; /* градиент заглушки из макета */ }
+  .stub__title { font-size: 16px; line-height: 19px; color: var(--text-label_text-color); padding-top: 2px; }
+  .stub__text { font-size: 14px; line-height: 18px; color: var(--text-label_text-color); padding-top: 8px; }
+
+  /* Типовое: счетчики, сравнение периодов, мастер «По компании», реестр оплат */
+  .cnt { flex: none; height: 88px; box-sizing: border-box; background: #fff; border-radius: 8px; box-shadow: 0 0 4px rgba(0,0,0,.06);
+    position: relative; overflow: hidden; display: flex; gap: 24px; padding: 0 12px; }
+  .cnt--fit .cnt__item { min-width: 124px; } /* Figma «1 договор»: шаг счетчиков 148 */
+  .cnt__item { flex: none; padding-top: 16px; white-space: nowrap; }
+  .cnt__lbl { font-size: 14px; color: var(--text-label_text-color); height: 17px; }
+  .cnt__val { margin-top: 8px; display: flex; align-items: center; gap: 4px; font-size: 24px; letter-spacing: -0.34px; }
+  .cnt__val i { font-style: normal; font-family: "cbuc-icons24"; font-size: 24px; color: var(--icon-unaccented_icon-color, #ccc); }
+  .cnt__val i.up { color: var(--icon-success_icon-color, #298e3c); } .cnt__val i.down { color: var(--icon-danger_icon-color, #c2140a); }
+  .cnt__val small { font-size: 18px; color: var(--text-unaccented_text-color); letter-spacing: 0; }
+  .cnt__more { position: absolute; right: 4px; top: 26px; width: 20px; height: 36px; border-radius: 10px; background: var(--background-contrast-pale_color);
+    display: flex; align-items: center; justify-content: center; }
+  .cnt__more::before { content: ""; width: 6px; height: 6px; border: solid var(--icon-secondary_icon-color); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-left: -3px; }
+  .cnt::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 40px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 60%); pointer-events: none; }
+  .cnt--fit::after { display: none; }
+  .dyn--data { height: 250px; padding: 12px; gap: 12px; }
+  .dyn--data::before { top: 12px; }
+  .cmp { height: 78px; margin-bottom: -28px; display: flex; justify-content: center; gap: 24px; flex: none; }
+  .cmp__nav { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .cmp__arrows { display: flex; gap: 6px; }
+  .cmp__arrows span { width: 24px; height: 24px; border-radius: 100px; display: flex; align-items: center; justify-content: center; }
+  .cmp__arrows span:first-child { background: var(--background-contrast-pale_color); }
+  .cmp__arrows span::before { content: ""; width: 6px; height: 6px; border: solid var(--icon-label_icon-color); border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); margin-left: 3px; }
+  .cmp__arrows span + span::before { transform: rotate(-135deg); margin: 0 3px 0 0; }
+  .cmp__per { height: 24px; display: flex; align-items: flex-end; font-size: 10px; text-transform: uppercase; color: var(--text-label_text-color); }
+  .cmp__vals { display: flex; align-items: flex-start; padding-top: 1px; }
+  .cmp__col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .cmp__seg { height: 24px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--text-label_text-color); }
+  .cmp__seg::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #dfe6eb; /* graphs__baseColors_color-0 */ }
+  .cmp__seg--cur { color: var(--text-link_text-color); } .cmp__seg--cur::before { background: #5c94fb; /* graphs__baseColors_color-1 */ }
+  .cmp__num { height: 24px; display: flex; align-items: flex-end; font-size: 20px; letter-spacing: -0.28px; color: var(--text-label_text-color); }
+  .cmp__num--cur { font-weight: 600; color: var(--text-text-color); }
+  .cmp__swap { height: 24px; padding: 0 12px; display: flex; align-items: center; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-secondary_icon-color); }
+  .cmp__cur { display: flex; gap: 4px; align-items: flex-start; }
+  .cmp__delta { padding-top: 37px; font-size: 12px; color: var(--text-success_text-color, #298e3c); }
+  .chart--data { flex: none; height: 129px; }
+  .chart--data .chart__ticks span:first-child { font-size: 14px; font-weight: 600; color: var(--text-secondary_text-color); }
+  .chart--data .chart__grid > i:first-child { height: 17px; }
+  .chart--data .chart__graph { top: 20px; }
+  .rg { flex: 1 1 0; min-height: 0; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 0 8px rgba(0,0,0,.06); overflow: hidden; padding: 5px 0 0; }
+  .rg__day { height: 32px; display: flex; align-items: flex-end; padding: 0 20px 6px; box-sizing: border-box; font-size: 15px; }
+  .rg__row { height: 31px; display: flex; align-items: center; padding: 0 12px 0 0; font-size: 14px; white-space: nowrap; cursor: pointer; }
+  .rg__row:hover { background: var(--background-hover_background-color); }
+  .rg__t { width: 56px; flex: none; text-align: right; font-size: 12px; color: var(--text-label_text-color); }
+  .rg__ic { width: 16px; flex: none; margin: 0 16px 0 12px; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-unaccented_icon-color, #ccc); }
+  .rg__t + .rg__name { margin-left: 16px; font-size: 14px; max-width: none; }
+  .rg__name { flex: none; max-width: 120px; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; color: var(--text-secondary_text-color); margin-right: 6px; }
+  .rg__name.is-none { color: var(--text-unaccented_text-color); }
+  .rg__name--s { font-size: 14px; }
+  .rg__cm { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-unaccented_text-color); }
+  .rg__cm b { font-weight: 400; color: var(--text-label_text-color); }
+  .rg__bank { flex: none; margin: 0 10px 0 8px; font-size: 12px; color: var(--text-label_text-color); }
+  .rg__sum { flex: none; width: 70px; text-align: right; font-size: 15px; font-weight: 600; color: var(--text-secondary_text-color); }
+  .rg__sum.is-neg { color: var(--text-danger_text-color); }
+  .rg__sum small { font-size: 12px; font-weight: 400; color: #ccc; /* unaccented, копейки */ margin-left: 0; }
+  .mst { padding: 0 0 0 0; }
+  .mst__head { height: 36px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: space-between; padding: 16px 12px 0 16px; font-size: 14px; color: var(--text-label_text-color); }
+  .mst__head span { display: flex; align-items: center; gap: 4px; line-height: 16px; }
+  .mst__head em { font-style: normal; }
+  .mst__head i { font-style: normal; font-family: "cbuc-icons"; font-size: 14px; }
+  .mst__row { display: flex; align-items: center; gap: 4px; height: 37px; padding: 0 12px 0 16px; font-size: 15px; cursor: pointer; }
+  .mst__row:hover { background: var(--background-hover_background-color); }
+  .mst__row img { width: 16px; height: 16px; }
+  .mst__row--all { height: 41px; box-sizing: border-box; padding-bottom: 5px; background: var(--background-same-secondary_same_background-color); box-shadow: inset 3px 0 0 var(--extra-marker_color);
+    font-size: 16px; font-weight: 600; text-transform: uppercase; }
+  .mst__row--all .mst__sum { font-size: 28px; letter-spacing: -0.39px; }
+  .mst__row--all .mst__name { position: relative; top: 5px; } /* по базовой линии суммы */
+  .mst__row--l2 .mst__sum { font-size: 15px; }
+  .mst__row--l2 { font-size: 14px; }
+  .mst__name { flex: 0 1 auto; }
+  .mst__chev { font-style: normal; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-label_icon-color); }
+  .mst__type { margin-left: auto; width: 82px; display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-unaccented_text-color); }
+  .mst__type i { font-style: normal; font-family: "cbuc-icons"; font-size: 14px; color: var(--icon-unaccented_icon-color, #ccc); }
+  .mst__sum { margin-left: auto; text-align: right; }
+  .mst__type + .mst__sum { margin-left: 0; min-width: 62px; }
+  .dcard--link .dcard__lbl { text-decoration: underline; text-decoration-color: rgba(137,145,169,.5); text-underline-offset: 3px; }
+
+  /* Максимальное: мастер компаний, варианты шапки мастера и виджета */
+  .mst__row--co .mst__name { font-size: 16px; }
+  .mst__row--co .mst__sum { font-weight: 600; font-size: 16px; }
+  .mst--blue .mst__head { color: var(--text-secondary_text-color); }
+  .mst--uline .mst__head span { border-bottom: 1px solid rgba(137,145,169,.5); }
+  .cnt--dark .cnt__val i { color: var(--text-unaccented_text-color); }
+  .cmp__x { font-style: normal; font-family: "cbuc-icons"; font-size: 12px; color: var(--icon-label_icon-color); margin-left: 2px; }
+
+  /* Всплывающие меню и панели в представлениях */
+  .pop { position: absolute; z-index: 6; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.16); /* нет токена: тень попапа */
+    padding: 8px 0; box-sizing: border-box; font-size: 16px; }
+  .pop__cap { height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 14px; color: var(--text-label_text-color); }
+  .pop__cap i { font-style: normal; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-secondary_icon-color); margin-left: 20px; }
+  .pop__cap--f { color: var(--text-primary_text-color); font-size: 16px; text-transform: uppercase; }
+  .pop__cap--f small { text-transform: none; font-size: 13px; color: var(--text-label_text-color); }
+  .pop__it { min-height: 38px; white-space: nowrap; display: flex; align-items: center; gap: 8px; padding: 0 20px 0 30px; cursor: pointer; }
+  .pop__it:hover { background: var(--components-dropdownpopup-item_hover_background-color_menu); }
+  .pop__it small { font-size: 12px; color: var(--text-label_text-color); }
+  .pop__it.is-sel { font-weight: 600; }
+  .pop__it--ic { padding-left: 20px; gap: 8px; }
+  .pop__it--ic > i { font-style: normal; font-family: "cbuc-icons24"; font-size: 24px; color: var(--icon-secondary_icon-color); width: 24px; }
+  .pop__it--ic span small { display: block; font-size: 12px; color: var(--text-unaccented_text-color); margin-top: 2px; }
+  .pop__sep { height: 1px; margin: 8px 0; background: var(--border-border-color); }
+  .pop--menu .pop__it { padding-left: 20px; }
+  .pop--filter { width: 450px; padding: 12px 0 16px; font-size: 14px; }
+  .pop--filter .pop__cap { padding-left: 28px; }
+  .flt__row { padding: 6px 28px; } .flt__row b { font-weight: 400; border-bottom: 1px dashed var(--border-unaccented_border-color, #d2d6da); }
+  .flt__cap { padding: 14px 28px 4px; font-size: 12px; text-transform: uppercase; color: var(--icon-secondary_icon-color); }
+  .flt__cols { display: grid; grid-template-columns: 242px 1fr; padding: 0 28px; row-gap: 9px; color: var(--icon-secondary_icon-color); }
+  .cnt__track { display: flex; gap: 24px; transition: transform .25s; }
+  .cnt.is-end .cnt__track { transform: translateX(var(--shift, 0px)); }
+  .cnt.is-end .cnt__more { right: auto; left: 4px; } .cnt.is-end .cnt__more::before { transform: rotate(-135deg); margin: 0 0 0 3px; }
+  .cnt.is-end::after { left: 0; right: auto; background: linear-gradient(270deg, rgba(255,255,255,0), #fff 60%); }
+  .cnt__more { cursor: pointer; z-index: 1; }
+  .mst__sub { font-size: 15px; } .mst__sub .mst__name { margin-left: 16px; }
+  .mst__sub--l2 { font-size: 14px; } .mst__sub--l2 .mst__name { margin-left: 32px; }
+  .mst__row--co .mst__chev { cursor: pointer; }
+  .mst__row--co.is-open .mst__chev { color: var(--icon-label_icon-color); }
+  .mst__head span, .vw__tab, .vw-search b, .vw-filter, .vw-tb__ic { cursor: pointer; }
+
+  /* Окна поверх экрана: промо (Чеки от ЮKassa, Рассрочка), «Подключение к ЮKassa», подтверждение */
+  .modal { position: absolute; inset: 0; background: rgba(0,0,0,.2); /* нет токена */ display: flex; align-items: center; justify-content: center; z-index: 5; }
+  .modal[hidden] { display: none; }
+  .dialog { position: relative; background: var(--background-background-color); border-radius: 16px; /* нет токена */
+    box-shadow: 0 6px 24px rgba(0,0,0,.18); /* нет токена */ padding: 24px; box-sizing: border-box; }
+  .dialog .dialog__close, .pins .dialog .dialog__close { position: absolute; right: -14px; top: -14px; left: auto; }
+  .pins .dialog__close::after { display: none; }
+  .promo { width: 550px; display: flex; gap: 16px; }
+  .promo__text { flex: 1 1 0; }
+  .promo__title { margin: 0 0 18px; font-size: 20px; font-weight: 600; letter-spacing: -0.28px; }
+  .promo__lead { margin: 0 0 6px; font-size: 16px; line-height: 1.3; }
+  .promo ul { margin: 0 0 24px; padding-left: 20px; font-size: 16px; line-height: 1.45; }
+  .promo__actions { display: flex; align-items: center; gap: 16px; }
+  .promo__img { width: 166px; height: 180px; flex: none; object-fit: contain; }
+  .promo__img--wide { object-fit: cover; object-position: 30% 0; border-radius: 12px; background: #e6faf4; /* нет токена: подложка иллюстрации */ }
+  /* «Подключение к ЮKassa» (Figma «окно оплаты» 500×286, r12, отступы 24 + 32 по бокам у текста) */
+  .yk { width: 500px; border-radius: 12px; text-align: center; padding: 24px 56px; }
+  .yk .dialog__close { display: none; }  /* в макете у окна нет крестика */
+  .yk img { display: block; width: 58px; height: 58px; margin: 0 auto; object-fit: contain; }
+  .yk__title { margin: 8px 0 20px; font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.28px; }
+  .yk__text { margin: 0 0 8px; font-size: 15px; line-height: 18px; letter-spacing: -0.2115px; }
+  .yk__more { display: inline-block; font-size: 15px; line-height: 24px; letter-spacing: -0.2115px; }
+  .yk__actions { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 28px; }
+  .yk .btn-primary { box-sizing: border-box; width: 170px; padding: 0; white-space: nowrap; justify-content: center; font-size: 16px; background: #f6733c; /* Figma */ filter: drop-shadow(0 0 3px rgba(0, 0, 0, .1)); /* нет токена: тень из макета */ }
+  .yk__actions .link { font-size: 16px; }
+  /* «Чеки от ЮKassa» (Figma «окно» 550×230, r12, отступы 20/24/16/24; смещено от центра как в макете) */
+  .ykp { width: 550px; border-radius: 12px; padding: 20px 24px 16px; display: flex; flex-direction: column; gap: 12px; transform: translate(16px, -16px);
+    box-shadow: none; filter: drop-shadow(0 0 23px rgba(0,0,0,.12)) drop-shadow(0 0 7.5px rgba(0,0,0,.12)); /* Figma shadow_a */ }
+  .ykp .dialog__close, .pins .ykp .dialog__close { top: 10px; right: -14px; width: 28px; height: 28px; }
+  .ykp__row { display: flex; gap: 16px; align-items: flex-start; }
+  .ykp__text { flex: 1 1 0; min-width: 0; }
+  .ykp__title { margin: 0 0 24px; font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.25px; }
+  .ykp__list { margin: 0; padding: 0 0 0 22.5px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 18px; letter-spacing: -0.2115px; }
+  .ykp__list li { list-style: disc; max-width: 306px; } /* Figma: пункты списка с маркерами, ширина текста 306 */
+  .ykp__img { width: 150px; height: 150px; flex: none; object-fit: contain; }
+  .ykp__actions { display: flex; align-items: center; gap: 16px; height: 32px; }
+  .ykp__btn { all: unset; box-sizing: border-box; cursor: pointer; height: 32px; padding: 0 14px; display: inline-flex; align-items: center; white-space: nowrap; border: 1px solid rgba(0,133,242,.4); /* Figma: secondary_outlined-same_border-color_button */ border-radius: 100px; font-size: 16px; letter-spacing: -0.2256px; position: relative; padding: 0 16px; }
+  .pins .ykp__btn[data-pin]::after { right: -12px; }
+  .ykp__btn:hover { background: var(--background-hover_background-color); }
+  .ykp__link { font-size: 16px; }
+  .confirm { width: 350px; padding: 24px; text-align: center; }
+  .confirm p { margin: 8px 0 22px; font-size: 15px; }
+  .btn-primary { all: unset; cursor: pointer; height: 32px; padding: 0 16px; border-radius: 16px; background: var(--icon-primary_icon-color); color: #fff; font-size: 15px; display: inline-flex; align-items: center; }
+  .btn-primary:hover { background: var(--icon-primary_hover_icon-color); }
+
+  /* «Можно подключить» внизу мастера максимального представления (Figma «с чипсами» 29806:224615) */
+  .conn { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px 0 12px; }
+  .conn__cap { height: 24px; display: flex; align-items: center; color: var(--text-label_text-color); font-size: var(--font-font-size-font-size_m); letter-spacing: -.1974px; }
+  .conn__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .conn__chip { all: unset; cursor: pointer; height: 24px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; border-radius: 100px;
+    background: var(--background-contrast-pale_color); color: var(--text-label_text-color); font-size: var(--font-font-size-font-size_m); }
+  .conn__chip i { font-style: normal; font-family: "cbuc-icons"; font-size: 14px; color: var(--icon-label_icon-color); }
+  .conn__chip:hover { background: var(--background-contrast-pale_hover_color); }
+  /* Вариант «как в Saby Hotel» (Figma 33921:298324): серая подложка, подпись капсом, пункты-фильтры с иконками */
+  .conn--list { margin: 24px 0 0; /* + gap колонки 8 = 32 от данных */ padding: 12px 16px 16px 8px; gap: 4px; border-radius: 8px; background: var(--background-hover_background-color); }
+  .conn--list .conn__cap { height: auto; padding-left: 8px; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-label_contrast_text-color); }
+  .conn__list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .conn__it { all: unset; cursor: pointer; position: relative; height: 24px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 100px; white-space: nowrap;
+    font-size: var(--font-font-size-font-size_m); letter-spacing: -.1974px; color: var(--text-label_contrast_text-color); }
+  .conn__it i { font-style: normal; font-family: "cbuc-icons"; font-size: 14px; color: var(--icon-secondary_icon-color); }
+  .conn__it:hover { background: var(--background-contrast-pale_color); }
+  /* Подсказка по наведению на ⓘ — компонент infobox из макета «Мастер подключения договоров» (19771:122595):
+     тень shadow_infobox, радиус 6, отступы 8/12 + 20 под крестик, фон белый → #f5faff, градиентная рамка, «нос» 16×9 снизу справа */
+  .tip { position: absolute; z-index: 60; filter: drop-shadow(0 0 6px rgba(0, 0, 0, .12)) drop-shadow(0 0 3px rgba(0, 0, 0, .16)); }
+  .tip__box { position: relative; box-sizing: border-box; padding: 8px 32px 8px 12px; border: 1px solid transparent; border-radius: 6px;
+    background: radial-gradient(120% 140% at 0 0, #fff 30%, #f5faff 100%) padding-box,
+                linear-gradient(315deg, rgba(82, 146, 220, .35), rgba(82, 146, 220, 0) 45%) border-box; /* нет токенов: цвета popuptemplate из макета */
+    font-size: var(--font-font-size-font-size_l); letter-spacing: -.2115px; color: var(--text-text-color); }
+  .tip__title { font-size: var(--font-font-size-font-size_m); font-weight: 600; line-height: 1.4; letter-spacing: -.1974px; color: var(--text-secondary_text-color); }
+  .tip .link { color: var(--text-link_text-color); cursor: pointer; }
+  .tip__x { all: unset; cursor: pointer; position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2228%22 height=%2228%22 viewBox=%220 0 28 28%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22_closeButton%22%3E%0A%3Cpath id=%22Vector%22 d=%22M19.7917 18.875C19.9306 18.9861 20 19.1389 20 19.3333C20 19.5278 19.9306 19.6806 19.7917 19.7917C19.7361 19.875 19.6667 19.9306 19.5833 19.9583C19.5 19.9861 19.4167 20 19.3333 20C19.25 20 19.1667 19.9861 19.0833 19.9583C19 19.9306 18.9306 19.875 18.875 19.7917L14 14.9583L9.125 19.7917C9.06944 19.875 9 19.9306 8.91667 19.9583C8.83333 19.9861 8.75 20 8.66667 20C8.58333 20 8.5 19.9861 8.41667 19.9583C8.33333 19.9306 8.26389 19.875 8.20833 19.7917C8.06944 19.6806 8 19.5278 8 19.3333C8 19.1389 8.06944 18.9861 8.20833 18.875L13.0417 14L8.20833 9.125C8.06944 9.01389 8 8.86111 8 8.66667C8 8.47222 8.06944 8.31944 8.20833 8.20833C8.31944 8.06944 8.47222 8 8.66667 8C8.86111 8 9.01389 8.06944 9.125 8.20833L14 13.0417L18.875 8.20833C18.9861 8.06944 19.1389 8 19.3333 8C19.5278 8 19.6806 8.06944 19.7917 8.20833C19.9306 8.31944 20 8.47222 20 8.66667C20 8.86111 19.9306 9.01389 19.7917 9.125L14.9583 14L19.7917 18.875Z%22 fill=%22%23656C87%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 24px no-repeat; }
+  .tip__x:hover { opacity: .7; }
+  .tip__nose { display: block; width: 18.4px; height: 9px; margin: -1px 10px 0 auto; background: url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block%3B%22 width=%2218.4%22 height=%229%22 viewBox=%220 0 18.4 9%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22nose%22%3E%0A%3Cpath id=%22fill%22 d=%22M0.000787735 0L18.4 0L9.2 9L0.000787735 0Z%22 fill=%22%23F5FAFF%22/%3E%0A%3Cpath id=%22stroke%22 d=%22M9.2 9L0 0H1.45L9.2 7.60059L16.95 0H18.4L9.2 9Z%22 fill=%22%235292DC%22 fill-opacity=%220.35%22/%3E%0A%3C/g%3E%0A%3C/svg%3E") center / 100% 100% no-repeat; }
+  .tip--l .tip__nose { margin: -1px auto 0 10px; transform: scaleX(-1); } /* «нос» слева: подсказка открывается вправо от иконки */
+  .info-i[data-tip] { cursor: pointer; }
+  /* «Можно подключить» (есть договоры) */
+  .avail { margin-top: 8px; padding: 5px 0 12px; border-radius: 12px; /* нет токена; Figma: карточка с y86, отступы 5/12 */ }
+  .avail__row { display: flex; align-items: center; gap: 4px; min-height: 31px; padding: 0 12px; font-size: var(--font-font-size-font-size_m); }
+  .avail__row--bank { font-size: var(--font-font-size-font-size_l); }
+  .avail__row img { width: 16px; height: 16px; }
+  .avail__row i { font-style: normal; font-family: "cbuc-icons"; font-size: 16px; color: var(--icon-secondary_icon-color); width: 20px; margin-right: -4px; text-align: center; }
+  .avail__row small { color: var(--text-unaccented_text-color); font-size: var(--font-font-size-font-size_xs); }
+  .avail__row--l1 { padding-left: 52px; } .avail__row--l2 { padding-left: 70px; }
+  .avail__row--grp { padding-left: 32px; font-size: var(--font-font-size-font-size_l); } /* группа второго уровня со стрелкой (Figma: стрелка x42, название x60) */
+  .avail__row--go { cursor: pointer; } .avail__row:hover { background: var(--background-hover_background-color); }
+  .avail__m { color: var(--text-secondary_text-color); margin-left: 4px; }
+
+  /* Точки-подсказки (переключатель «Точки») — отмечают кликабельные места, как пины в прототипе Figma */
+  .pins [data-pin] { position: relative; }
+  .pins [data-pin]::after { content: ""; position: absolute; right: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 3px;
+    background: #4cc3c3; /* нет токена: цвет пинов макета */ pointer-events: none; }
+  /* Компактные элементы — точка снаружи справа, чтобы не закрывать текст */
+  .pins .back[data-pin]::after, .pins .tumbler__item[data-pin]::after,
+  .pins .link[data-pin]::after, .pins .btn[data-pin]::after, .pins .btn-primary[data-pin]::after { right: -12px; }
+  .pins .chip[data-pin]::after { right: 4px; top: auto; bottom: -3px; margin-top: 0; }
+  .pins .conn__it[data-pin]::after { right: -2px; top: auto; bottom: 1px; margin-top: 0; }
+  /* Круглые кнопки — точка у правого верхнего угла снаружи */
+  .pins .close-button[data-pin]::after, .pins .save-btn[data-pin]::after, .pins .edit-btn[data-pin]::after, .pins .plus[data-pin]::after {
+    right: -9px; top: 0; margin-top: 0; }
+  /* Строки реестров и подсказка — точка в свободном поле справа */
+  .pins .node[data-pin]::after, .pins .avail__row[data-pin]::after { right: 10px; }
+  .pins .hint[data-pin]::after { top: 14px; right: 0; margin-top: 0; }
+  .demo-sticker { padding: 8px 6px 0; font: 14px var(--font-font-family-default), sans-serif; color: var(--text-text-color); }
+  .demo-sticker__st { color: var(--text-success_text-color); }
+  .demo-sticker__t { margin-top: 4px; }
+  .demo-pins { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font: 14px var(--font-font-family-default), sans-serif; }
+
+  /* Подсказка демо о переходе в состояние следующего пакета */
+  .toast {
+    position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 16px; border-radius: 12px;
+    background: #333; color: #fff; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; /* нет токена: служебное */
+  }
+  .toast.is-shown { opacity: 1; }
+
+  /* ===== Встраивание в демо «Настройка онлайн-оплаты в SabyDocs»: только компонент, без страницы и рамки ===== */
+  html, body { background: transparent !important; }
+  .stage { background: transparent !important; box-shadow: none !important; }
+  #page { display: none !important; }
+</style>
+<style>/* встраивание в SabyDocs: этих настроек нет */ .cblock:has([data-smenu="acc"]), .cblock--fee, .cblock--list:has([data-add="cash"]) { display: none; }</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="page" id="page"></div>
+  <section class="contract" aria-label="Подключение договора эквайринга">
+    <div class="contract__main" id="screen"></div>
+    <aside class="side-toolbar" aria-label="Тулбар">
+      <button type="button" class="close-button close-button--functional-button close-button--size-l" aria-label="Закрыть" data-go="Первый вход"></button>
+      <div class="side-toolbar__bottom">
+        <div class="round round--date" title="Календарь"><b>1</b><small>пн</small></div>
+        <div class="round" title="Звонки">&#xEA8E;</div>
+        <div class="round" title="Сообщения">&#xE65D;</div>
+        <div class="round round--help" title="Помощь">&#xE9C9;</div>
+      </div>
+    </aside>
+  </section>
+  <div class="modal" id="modal" hidden></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------- Данные ---------- */
+const LOGO = {
+  'Любой банк': 'anybank.svg', 'Альфа-Банк': 'alfa.svg', 'Газпромбанк': 'gazprom.svg', 'Модульбанк': 'modul.svg',
+  'PayAnyWay': 'payanyway.png', 'Промсвязьбанк': 'psb.svg', 'PayKeeper': 'paykeeper.svg', 'Райффайзен Банк': 'raif.svg',
+  'Сбер': 'sber.svg', 'Т-Банк': 'tbank.svg', 'Уралпромбанк': 'uralprom.svg', 'ЮKassa': 'yookassa.svg', 'Saby': 'saby.svg',
+  'Русский стандарт': 'russt.svg', 'Долями': 'dolyami.svg', 'Точка': 'tochka.svg', 'Сбер корпорациям': 'sber.svg', 'Cloud Payments': 'cloudpayments.png',
+};
+const PARTNERS_MAIN = ['Альфа-Банк','Газпромбанк','Модульбанк','PayAnyWay','Промсвязьбанк','PayKeeper','Райффайзен Банк','Сбер','Т-Банк','Уралпромбанк'];
+
+const HINTS = {
+  internet: { title: 'Интернет-платежи', img: '../img/hints/internet.png',
+    text: 'Отправляйте клиентам ссылку на оплату в мессенджерах, по СМС, электронной почте или подключите оплату на сайте' },
+  qr: { title: 'Оплата по QR-коду', img: '../img/hints/qr.svg',
+    text: 'Мгновенная оплата без ввода данных карт — проще для клиента, выше шанс покупки' },
+  saving: { title: 'Сохранение способов оплаты', img: '../img/hints/saving.png',
+    text: 'Клиент сохраняет карту или счет СБП — следующие оплаты проходят без повторного ввода данных' },
+  cash: { title: 'Кассовая ссылка', img: '../img/hints/cashlink.png',
+    text: 'Покупатель сканирует QR-код или прикладывает телефон к NFC-табличке — сумма покупки подставляется автоматически. Вы экономите на комиссии' },
+};
+
+const ORGS = [
+  ['Сбербанк, ПАО','Москва'],['Альфа-Банк, ПАО','Москва','пустая_терминал'],['Банк ВТБ, ПАО','Санк-Петербург'],['Банк ГПБ, АО','Москва'],
+  ['Газпром Капитал, ООО','Санкт-Петербург'],['Велес Актив, ООО','Москва'],['Россельхозбанк, АО','Москва'],
+  ['Московский Кредитный Банк Объединенного сообщества, ПАО','Москва'],['АКБ “Анигма”','Москва'],['Солар, ООО','Москва'],
+  ['Ватага, ООО','Москва'],['Цифровые Активы, ООО','Москва'],['ЛУКойл, ПАО','Москва'],['Банк ВТБ, ПАО','Санк-Петербург'],
+  ['Банк ГПБ, АО','Москва'],['Газпром Капитал, ООО','Санкт-Петербург'],['Велес Актив, ООО','Москва'],['Россельхозбанк, АО','Москва'],
+  ['Камчатский Кредитный Банк Объединенного сообщества, ПАО','Москва'],['АКБ “Анигма”','Москва'],['Солар, ООО','Москва'],['Ватага, ООО','Москва'],
+];
+
+/* Компании и точки продаж (выбор компании) */
+const COMPANIES = [
+  { name: 'Мили, ООО', open: true, points: [
+    ['Ресторан Мили', 'Ярославль, ул. Угличская, 36/44'], ['Столовая', 'Ярославль, ул. Московская, 4'],
+    ['Бар "Седьмое время"', 'Ярославль, ул. Ивановская, 13'] ] },
+  { name: 'Мили, ООО (С-Пб)', open: false, points: [
+    ['Кафе на Невском', 'Санкт-Петербург, Невский пр., 28'], ['Столовая №2', 'Санкт-Петербург, ул. Рубинштейна, 5'] ] },
+  { name: 'База отдыха "Мили, ООО"', addr: 'Ярославль, ул. Угличская, 36/44' },
+  { name: 'Агенство "Квеста"', addr: 'Москва, ул. Краснопресненская, 12' },
+  { name: 'Мегастрой, ООО', addr: 'Ярославль, ул. Угличская, 36/44' },
+  { name: 'СБИС ЭО, ООО (Кострома)', addr: 'Кострома, ул. Ленинская, 45' },
+  { name: 'Офис-Т, ООО', addr: 'Ярославль, ул. Угличская, 36/44' },
+  { name: 'Стройкапитал, ООО', addr: 'Ярославль, ул. Парковая 3-я, 7/17' },
+  { name: 'Автотехцентр «Бумер76»', addr: 'Ярославль, ул. Угличская, 36/44' },
+  { name: 'Агидель Авто, ООО ТД', addr: 'Ярославль, ул. Петровская, 76' },
+];
+let companyQuery = '';
+
+/* Карточка договора: данные трёх веток, сохраняются между состояниями */
+const CARDS = {
+  sbp:      { icon: '&#xE915;', method: 'QR-код', login: '', password: '', note: '', pwEdit: false, sw: {},
+              notice: 'Подключите прием оплат по QR-кодам СБП в банке и выполните настройки, следуя',
+              states: { empty: 'пустая_СБП', edit: 'заполненная карточка', view: 'просмотр карточки' }, blocks: ['cash', 'points'] },
+  internet: { icon: '&#xE6D1;', method: 'Интернет-платежи', login: '', password: '', note: '', pwEdit: false, sw: {},
+              notice: 'Подключитесь к интернет-платежам в банке и выполните настройки, следуя',
+              states: { empty: 'пустая _интернет', edit: 'интернет_заполненная', view: 'интернет_просмотр' }, blocks: ['points'] },
+  terminal: { icon: '&#xE71B;', method: 'Терминал', note: '', contract: '', date: '', terminals: [], sw: {},
+              states: { edit0: 'пустая_терминал', edit: 'терминал_заполненная', view: 'терминал_просмотр' }, blocks: ['terminal'] },
+};
+
+/* Выбранные значения в меню карточки и строка добавления терминала */
+const SEL = { acc: '57-03 Продажи по платежным картам', exp: 'банковским платежом' };
+const TE = { open: false, pt: '', id: '', idEdit: false };
+const ED = { open: null, key: null, id: '', wp: '', pt: '' };   // строки добавления в «Кассовая ссылка» / «Точки продаж»
+const SMENU = {   // пункты — из макета (menu 9038:52345, 19576:108951); точки продаж — из выбора компании
+  acc: () => [['55-05 Электронные счета'], ['57-03 Продажи по платежным картам']],
+  exp: () => [['банковским платежом', 'комиссия спишется сразу при проведении платежа'],
+              ['по акту и счету-фактуре', 'комиссия спишется при проведении акта и счета-фактуры от банка, дает право принять НДС к вычету']],
+  pt: () => COMPANIES.flatMap(c => c.points || []).map(([n]) => [n]),
+  pt2: () => COMPANIES.flatMap(c => c.points || []).map(([n]) => [n]),
+  wp: () => [['Касса 1'], ['Касса 2'], ['Бар'], ['Доставка']],
+};
+const SMENU_W = { exp: 304 };
+
+/* Клики, которые в прототипе ведут за пределы компонента «ДОГОВОР» */
+const OTHER = {
+  'Variant2': 'Добавление точек продаж — отдельный компонент, в этот макет не входит',
+  'создание': 'Создание кассовой ссылки — отдельный компонент, в этот макет не входит',
+  'Т-Банк': 'Т-Банк — в прототипе ведёт на другой экран', 'Saby': 'Saby — в прототипе ведёт на другой экран',
+  'Любой банк': 'Любой банк — в прототипе ведёт на другой экран',
+};
+
+/* Рассрочка «Долями» */
+const DOLYAMI = { partner: '', login: '', password: '', key: '', secret: '' };
+const DOLYAMI_DEMO = { partner: '20540410727110000', login: 'mili@tensor.ru', password: 'mili-password', key: '', secret: '2lKbnfj355Ytgb5fVbbRsxxHos2lKbnfj355Ytgb5fVbb2lKbnfj3TGb5' };
+
+/* ---------- Разметка ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const go = (to) => to ? ` data-go="${esc(to)}"` : '';
+/* Точка-подсказка — только на главном шаге экрана, а не на каждом клике */
+const pin = (on) => on ? ' data-pin' : '';
+
+const menuItem = (icon, title, desc, to) => `
+  <button class="menu-item" type="button"${go(to)}>
+    <span class="menu-item__icon" aria-hidden="true">${icon}</span>
+    <span class="menu-item__text"><span class="menu-item__title">${title}</span><span class="menu-item__desc">${desc}</span></span>
+  </button>`;
+
+const bank = (name, to) => `
+  <button class="bank" type="button"${go(to)}${pin(to && name === 'Альфа-Банк')}><img src="../img/banks/${LOGO[name]}" alt="">${esc(name)}</button>`;
+const banks = (list, links = {}) => `<div class="banks">${list.map(n => bank(n, links[n])).join('')}</div>`;
+const caption = (t) => `<h2 class="caption">${t}</h2>`;
+
+const method = (icon, title, desc, to) => `
+  <button class="method" type="button"${go(to)}${pin(to)}>
+    <span class="method__icon" aria-hidden="true">${icon}</span>
+    <span><div class="method__title">${title}</div><div class="method__desc">${desc}</div></span>
+  </button>`;
+
+const hint = (k, to) => { const h = HINTS[k]; return `
+  <div class="contract__foot"><div class="hint"${go(to)}>
+    <div class="hint__text">
+      <p class="hint__title">${h.title}</p><p class="hint__desc">${h.text}</p>
+      <a class="hint__link" href="#" onclick="return false">Узнать детали <i aria-hidden="true">&#xEB1C;</i></a>
+    </div>
+    <img class="hint__img" src="${h.img}" alt="">
+  </div></div>`; };
+
+let ACQ = 'тип2';   // последний выбранный вариант экрана «Эквайеры»
+const startHead = (view) => `
+  <header class="head head--start">
+    <h1 class="head__title">Начните прием оплаты</h1>
+    <div class="tumbler" role="radiogroup" aria-label="Показать">
+      <button type="button" class="tumbler__item${view === 'methods' ? ' is-selected' : ''}" role="radio" aria-checked="${view === 'methods'}" data-go="тип"><span class="tumbler__caption">способы оплаты</span></button>
+      <button type="button" class="tumbler__item${view === 'acq' ? ' is-selected' : ''}" role="radio" aria-checked="${view === 'acq'}" data-go="${ACQ}"><span class="tumbler__caption">эквайеры</span></button>
+    </div>
+  </header>`;
+
+const subHead = (crumb, title, back) => `
+  <div class="crumb">${crumb}</div>
+  <div class="backrow"><button type="button" class="back back--size-4xl back--color-default back--icon-primary"${go(back)}>
+    <span class="back__icon"></span><span class="back__caption">${title}</span></button></div>`;
+
+const body = (html) => `<div class="contract__body">${html}</div>`;
+
+/* Выбор компании: шапка с поиском + дерево. next — состояние карточки договора */
+const companyTree = (next) => {
+  const q = companyQuery.trim().toLowerCase();
+  const hit = (s) => !q || s.toLowerCase().includes(q);
+  const rows = COMPANIES.map((c, i) => {
+    if (c.points) {
+      const pts = c.points.filter(([n, a]) => hit(n) || hit(a));
+      if (!hit(c.name) && !pts.length) return '';
+      const open = c.open || (q && pts.length);
+      const list = hit(c.name) ? c.points : pts;
+      return `<div class="node node--company">
+          <span class="node__exp" data-toggle="${i}" aria-label="${open ? 'Свернуть' : 'Развернуть'}">${open ? '&#xE9C1;' : '&#xE9C2;'}</span>
+          <span class="node__title">${esc(c.name)}</span></div>` +
+        (open ? list.map(([n, a]) => `<div class="node node--child"${go(n === 'Ресторан Мили' ? next : '')}${pin(n === 'Ресторан Мили')}>
+          <span><div class="node__title">${esc(n)}</div><div class="node__addr">${esc(a)}</div></span></div>`).join('') : '');
+    }
+    if (!hit(c.name) && !hit(c.addr)) return '';
+    return `<div class="node"><span><div class="node__title">${esc(c.name)}</div><div class="node__addr">${esc(c.addr)}</div></span></div>`;
+  }).join('');
+  return `<div class="card tree" id="tree" data-next="${esc(next)}">${rows || '<div class="tree__empty">Ничего не найдено</div>'}</div>`;
+};
+const companyScreen = (crumb, back, next) => `
+  <div class="crumb">${crumb}<span class="crumb__acq">Альфа-Банк</span>
+    <label class="search"><input type="text" placeholder="Найти" value="${esc(companyQuery)}" data-search="${esc(next)}"><i aria-hidden="true">&#xE662;</i></label>
+  </div>
+  <div class="backrow"><button type="button" class="back back--size-4xl back--color-default back--icon-primary"${go(back)}>
+    <span class="back__icon"></span><span class="back__caption">Выберите компанию</span></button></div>` +
+  body(companyTree(next));
+
+/* Карточка договора. mode: empty — форма подключения, edit — редактирование, view — просмотр */
+const sw = (key, k, caption, info) => { const c = CARDS[key]; return `
+  <div class="cblock__row"><label class="switch switch--caption-start">
+    <input class="switch__input" type="checkbox" role="switch" data-card="${key}" data-sw="${k}"${c.sw[k] ? ' checked' : ''}>
+    <span class="switch__button"></span><span class="switch__caption">${caption}</span></label>
+    ${info ? `<i class="info-i"${/nds/.test(k) ? ' data-tip="nds"' : ' title="Подсказка"'}>&#xE64B;</i>` : ''}</div>`; };
+
+const card = (key, mode) => {
+  const c = CARDS[key], st = c.states, isTerm = key === 'terminal', view = mode === 'view';
+  if (isTerm && view) {            // в макете просмотр терминала уже с данными договора и терминалом
+    c.contract = c.contract || '15245636'; c.date = c.date || '12.02.22';
+    if (!c.terminals.length) c.terminals.push(['Ресторан Мили', '235885666']);
+  }
+  const action = mode === 'empty' ? '' : view
+    ? `<button class="edit-btn crumb__action" type="button" title="Редактировать"${go(st.edit)} data-pin>&#xE660;</button>`
+    : `<button class="save-btn crumb__action" type="button" title="Сохранить"${go(st.view)} data-pin>&#xE75E;</button>`;
+  const head = `<div class="crumb"><span class="crumb__icon">${c.icon}</span>${c.method}<span class="crumb__company">Мили</span>${action}</div>`;
+
+  const termEdit = isTerm && !view;   // в карточке терминала строка банка по новому макету
+  const bank = `<div class="bankhead"><img src="../img/banks/alfa.svg" alt="">
+      ${isTerm && view   // просмотр терминала: та же разметка, что в редактировании, чтобы текст не прыгал при ✓ / ✎
+        ? `<div class="bankhead__line bankhead__line--view"><span class="bankhead__name">Альфа-Банк</span>
+             <span class="bankhead__clear" aria-hidden="true">&#xE66C;</span>
+             <span class="bankhead__note">${esc(c.note || 'Основной')}</span></div>`
+        : termEdit
+        ? `<div class="bankhead__line"><span class="bankhead__name">Альфа-Банк</span>
+             <button class="bankhead__clear" type="button" title="Очистить" data-toast="Сменить банк">&#xE66C;</button>
+             <input class="bankhead__note" placeholder="Примечание" value="${esc(c.note)}" data-card="${key}" data-f="note">
+             <button class="bankhead__menu" type="button" title="Меню" data-toast="Меню договора">&#xEA90;</button></div>`
+        : !view   // Figma «пустая_СБП» / «заполненная карточка»: название и примечание в одном поле 36 с общей линией, зазор 10
+        ? `<div class="bankhead__line bankhead__line--plain"><span class="bankhead__name">Альфа-Банк</span>
+             <input class="bankhead__note" placeholder="Примечание" value="${esc(c.note)}" data-card="${key}" data-f="note"></div>`
+        : `<span class="bankhead__name">Альфа-Банк</span>
+           ${view ? (key === 'internet' && !c.note   // Figma «интернет / просмотр» (Variant13): серая подсказка «Примечание», без статуса
+                    ? '<span class="note-view note-view--empty">Примечание</span>'
+                    : `<span class="note-view">${esc(c.note || 'Основной')}</span>${isTerm ? '' : '<span class="status">включен</span>'}`)   // у терминалов статуса нет
+                  : `<input class="uline uline--note" placeholder="Примечание" value="${esc(c.note)}" data-card="${key}" data-f="note">`}`}
+    </div>`;
+
+  let first;
+  if (mode === 'empty') {
+    first = `<div class="cblock">${bank}
+      <div class="notice">${c.notice} <a class="link" href="#" onclick="return false">инструкции</a></div>
+      <div class="cblock__row"><span class="lbl lbl--w">Логин</span><input class="uline" placeholder="Логин с суффиксом «–api»" value="${esc(c.login)}" data-card="${key}" data-f="login"></div>
+      <div class="cblock__row"><span class="lbl lbl--w">Пароль</span><input class="uline" type="password" placeholder="Пароль от боевой среды" value="${esc(c.password)}" data-card="${key}" data-f="password"></div>
+      <button class="btn btn--outlined btn--style-secondary btn--size-m" type="button"${go(st.edit)} data-pin>Подключить</button>
+    </div>`;
+  } else if (isTerm) {
+    first = `<div class="cblock cblock--req">${bank}
+      <div><div class="cblock__row contract-no"><span class="lbl">№ договора (мерчанта)</span>
+        <input class="uline contract-no__num" value="${esc(c.contract)}" data-card="${key}" data-f="contract" aria-label="Номер договора">
+        <span class="lbl contract-no__from">от</span><input class="uline uline--date" placeholder="  .  .  " value="${esc(c.date)}" data-card="${key}" data-f="date" aria-label="Дата договора">
+        <i class="info-i contract-no__cal" title="Календарь">&#xE6C4;</i></div>
+        <div class="cblock__hint">Заполните, если загружаете банковские выписки: по этим данным Saby найдет договор и подставит его в «Поступление от эквайера»</div></div>
+    </div>`;
+  } else {
+    first = `<div class="cblock">${bank}
+      <div class="cblock__row"><span class="lbl lbl--w">Логин</span><input class="uline" value="${esc(c.login || 'mili-api')}" data-card="${key}" data-f="login"></div>
+      ${view ? '' : `<div class="cblock__row"><span class="lbl lbl--w">Пароль</span>${c.pwEdit
+        ? `<input class="uline" type="password" placeholder="Новый пароль" data-card="${key}" data-f="password">`
+        : `<button class="link" type="button" data-pw="${key}">Изменить</button>`}</div>`}
+    </div>`;
+  }
+  if (mode === 'empty') return head + body(`<div class="cblocks">${first}</div>`);
+
+  const blocks = [first,
+    isTerm ? '' : `<div class="cblock">${sw(key, 'save', 'Сохранять данные для следующих оплат', true)}</div>`,
+    `<div class="cblock">
+      <div class="cblock__row"><span class="lbl">Счет учета</span><button class="link link--edit" type="button" data-smenu="acc">${SEL.acc}</button><i class="info-i" data-tip="acc">&#xE64B;</i></div>
+      ${sw(key, 'nds', 'Доходы учитывать без НДС', true)}
+    </div>`,
+    `<div class="cblock cblock--fee">
+      <div class="fee"><span class="fee__title">Комиссия</span><input class="uline fee__input" value="2,5" aria-label="Комиссия, %"><span class="lbl">%</span><span class="lbl">по договору</span><i class="info-i" data-tip="fee">&#xE64B;</i></div>
+      <div class="cblock__row"><span class="lbl">Списать в расходы</span><button class="link link--edit" type="button" data-smenu="exp">${SEL.exp}</button></div>
+    </div>`,
+  ];
+  c.cashList = c.cashList || []; c.ptList = c.ptList || [];
+  const cashOpen = !view && ED.open === 'cash', ptOpen = !view && ED.open === 'pt';
+  const delBtn = (k, i) => view ? '' : `<button class="term-row__del" type="button" title="Удалить" data-del="${k}" data-i="${i}">&#xE65C;</button>`;
+  if (c.blocks.includes('cash')) blocks.push(`<div class="cblock cblock--list${cashOpen ? ' cblock--rec' : ''}">
+      <div class="cblock__title">Кассовая ссылка <button class="plus" type="button" title="Добавить" data-add="cash" data-key="${key}">&#xEADD;</button></div>
+      ${c.cashList.map(([id, wp], i) => `<div class="term-row"><span>${esc(id)}</span>${wp ? `<span class="term-row__id">${esc(wp)}</span>` : ''}${delBtn('cash', i)}</div>`).join('')}
+      ${cashOpen ? `<div class="rec-hint">Если банк выдал платежные таблички, отсканируйте с таблички QR-код любым сканером QR-кодов, cкопируйте ссылку в браузере и вставьте в поле. <span class="link" data-toast="Инструкция — в демо не входит">Подробнее</span></div>
+        <div class="rec"><div class="rec__fields">
+          <label class="rec__f"><input class="rec__in" id="ce-id" placeholder="Введите ID ссылки после знака “/”" value="${esc(ED.id)}"><i class="rec__ic">&#xEA0B;</i></label>
+          <div class="rec__f">${ED.wp ? `<button class="rec__wp is-set" type="button" data-smenu="wp">${esc(ED.wp)}</button>` : `<span class="rec__ph">Укажите</span><button class="rec__wp" type="button" data-smenu="wp">рабочее место</button>`}<i class="rec__ic rec__ic--menu">&#xEA90;</i></div></div>
+          <div class="rec__opts"><button class="term-edit__ok" type="button" title="Сохранить" data-edok="cash">&#xE75E;</button><button class="rec__x" type="button" title="Отменить" data-edx></button></div></div>`
+      : c.cashList.length ? '' : '<div class="cblock__desc">Для оплаты по QR-коду или NFC-метке на табличке у кассы <i class="info-i" title="Подсказка">&#xE64B;</i></div>'}</div>`);
+  if (c.blocks.includes('points')) blocks.push(`<div class="cblock cblock--list">
+      <div class="cblock__title">Точки продаж <button class="plus" type="button" title="Добавить" data-add="pt" data-key="${key}">&#xEADD;</button></div>
+      ${c.ptList.map((n, i) => `<div class="term-row"><span>${esc(n)}</span>${delBtn('pt', i)}</div>`).join('')}
+      ${ptOpen ? `<div class="term-edit"><div class="term-edit__l">
+          <button class="term-edit__pt${ED.pt ? '' : ' is-empty'}" type="button" data-smenu="pt2">${ED.pt || 'Точка продаж'}</button></div>
+        <div class="term-edit__r"><button class="term-edit__ok" type="button" title="Сохранить" data-edok="pt">&#xE75E;</button><button class="term-edit__x" type="button" title="Отменить" data-edx></button></div></div>`
+      : c.ptList.length ? '' : '<div class="cblock__desc">Договор действует для всех точек продаж компании <i class="info-i" data-tip="points">&#xE64B;</i></div>'}</div>`);
+  if (isTerm) blocks.push(`<div class="cblock cblock--list">
+      <div class="cblock__title">Терминал <button class="plus" type="button" title="Добавить" data-addterm="1">&#xEADD;</button></div>
+      ${c.terminals.map(([n, id], i) => `<div class="term-row"><span>${n}</span><span class="term-row__id">${id}</span>${view ? '' : `<button class="term-row__del" type="button" title="Удалить" data-delterm="${i}">&#xE65C;</button>`}</div>`).join('')}
+      ${!view && TE.open ? `<div class="term-edit"><div class="term-edit__l">
+          <button class="term-edit__pt${TE.pt ? '' : ' is-empty'}" type="button" data-smenu="pt">${TE.pt || 'Точка продаж'}</button>
+          ${TE.idEdit ? `<input class="term-edit__in" id="te-id" placeholder="ID терминала" value="${esc(TE.id)}">` : `<button class="term-edit__id" type="button" data-teid>${TE.id ? esc(TE.id) : '+ ID терминала'}</button>`}
+          <i class="term-edit__pnt"></i></div>
+        <div class="term-edit__r"><button class="term-edit__ok" type="button" title="Сохранить" data-teok>&#xE75E;</button><button class="term-edit__x" type="button" title="Отменить" data-tex></button></div></div>` : ''}
+      ${c.terminals.length || (!view && TE.open) ? '' : '<div class="cblock__desc cblock__empty">Укажите данные терминала, чтобы в документе «Выручка розницы» верно определялся договор эквайринга</div>'}</div>`);
+  return head + `<div class="contract__body${view ? ' is-view' : ''}"><div class="cblocks">${blocks.join('')}</div></div>`;
+};
+
+/* ---------- Состояния (имена — как варианты компонента в Figma) ---------- */
+const STATES = {
+  'тип': () => startHead('methods') + body(`
+    ${caption('В торговой точке')}
+    <div class="card menu-card">
+      ${menuItem('&#xE71B;', 'Банковский терминал', 'Прием карт через терминал в точке продаж и при доставке заказа', 'терминал')}
+      ${menuItem('&#xE915;', 'QR-код', 'Покупатель сканирует код на экране или чеке и платит в приложении банка', 'QRкод')}
+      ${menuItem('&#xEC92;', 'Кассовая ссылка', 'Табличка у кассы с постоянным QR‑кодом и NFC-меткой', 'кассовая ссылка')}
+    </div>
+    ${caption('Онлайн')}
+    <div class="card menu-card">
+      ${menuItem('&#xE6D1;', 'Интернет-платежи', 'Оплата картой на сайте или по ссылке в мессенджерах и соцсетях', 'интернет')}
+      ${menuItem('&#xE915;', 'QR-код', 'Покупатель сканирует код на странице оплаты и платит в приложении банка', 'QRкод')}
+      <div class="menu-sub">Дополнительно</div>
+      ${menuItem('&#xE601;', 'Сохранение способов оплаты', 'Для быстрых повторных оплат', 'сохранение')}
+      ${menuItem('&#xE9DD;', 'Чеки от ЮKassa', 'Для онлайн-продаж без покупки кассы', 'облачная касса')}
+    </div>`),
+
+  'тип2_24': () => STATES['тип2']().replace('<div class="contract__body">', '<div class="contract__body banks-s">'),
+  'тип2': () => startHead('acq') + body(`
+    ${caption('Банковский терминал')}
+    ${banks(['Любой банк'], { 'Любой банк': 'Любой банк' })}
+    ${caption('Интернет-платежи и QR-код СБП')}
+    ${banks([...PARTNERS_MAIN, 'ЮKassa', 'Saby'], { 'Альфа-Банк': 'по эквайеру_выбор типа', 'ЮKassa': 'Variant24', 'Т-Банк': 'Т-Банк', 'Saby': 'Saby' })}
+    ${caption('Только QR-код СБП')}
+    ${banks(['Русский стандарт', 'Точка'])}
+    ${caption('Только интернет-платежи')}
+    ${banks(['Сбер корпорациям', 'Cloud Payments'])}`),
+
+  'партнеры': () => subHead('QR-код', 'Наши партнеры', 'тип') + body(`
+    ${caption('Банковский терминал')}
+    ${banks(['Любой банк'], { 'Любой банк': 'Любой банк' })}
+    ${caption('Интернет-платежи и QR-код СБП')}
+    ${banks([...PARTNERS_MAIN, 'ЮKassa', 'Saby'], { 'Альфа-Банк': 'QRкод_компания', 'ЮKassa': 'Variant24', 'Т-Банк': 'Т-Банк', 'Saby': 'Saby' })}
+    ${caption('Только QR-код СБП')}
+    ${banks(['Русский стандарт', 'Точка'])}
+    ${caption('Только интернет-платежи')}
+    ${banks(['Сбер корпорациям', 'Cloud Payments'])}`),
+
+  'терминал': () => subHead('Терминал', 'Наши партнеры', 'тип') + body(`
+    <div class="card orgs">${ORGS.map(([n, c, to]) => `
+      <button class="org" type="button"${go(to)}${pin(to)}><span class="org__name"><span class="org__n">${esc(n)}</span><small>${c}</small></span>
+        <span class="org__nums"><span class="org__num">7707083893</span><span class="org__num">7707083893</span></span></button>`).join('')}
+    </div>`),
+
+  'интернет': () => subHead('Интернет-платежи', 'Наши партнеры', 'тип') + body(
+    banks([...PARTNERS_MAIN.slice(0, 8), 'Сбер корпорациям', 'Cloud Payments', 'Т-Банк', 'Уралпромбанк', 'ЮKassa'],
+      { 'Альфа-Банк': 'интернет_компания', 'Т-Банк': 'Т-Банк', 'ЮKassa': 'Variant24' })) + hint('internet'),
+
+  'QRкод': () => subHead('QR-код', 'Наши партнеры', 'тип') + body(
+    banks([...PARTNERS_MAIN, 'Русский стандарт', 'Точка', 'ЮKassa'],
+      { 'Альфа-Банк': 'QRкод_компания', 'Т-Банк': 'Т-Банк', 'ЮKassa': 'Variant24' })) + hint('qr', 'пустая_СБП'),
+
+  'кассовая ссылка': () => subHead('Кассовая ссылка', 'Наши партнеры', 'тип') + body(
+    banks(['Альфа-Банк', 'Райффайзен Банк', 'Т-Банк', 'Уралпромбанк', 'Райффайзен Банк', 'Русский стандарт'],   // как в макете: Райффайзен дважды
+     
+      { 'Альфа-Банк': 'кассовая ссылка_компании', 'Т-Банк': 'Т-Банк' })) + hint('cash', 'пустая_СБП'),
+
+  'сохранение': () => subHead('Сохранение способов оплаты', 'Наши партнеры', 'тип') + body(
+    banks(['Альфа-Банк', 'Т-Банк', 'ЮKassa'], { 'Альфа-Банк': 'сохранение_тип экв', 'Т-Банк': 'Т-Банк', 'ЮKassa': 'Variant24' })) + hint('saving', 'интернет'),
+
+  'сохранение_тип экв': () => subHead('Сохранение способов оплаты', 'Выберите тип эквайринга', 'сохранение') + body(`<div class="methods">
+    ${method('&#xE6D1;', 'Интернет-платежи', 'Онлайн-оплата картами на сайтах')}
+    ${method('&#xE915;', 'QR-код СБП', 'Оплата по QR-коду или через приложение банка', 'сохранение_выбор компании')}
+  </div>`) + hint('saving', 'интернет'),
+
+  'интернет_компания': () => companyScreen('Интернет-платежи', 'интернет', 'пустая _интернет'),
+  'QRкод_компания': () => companyScreen('QR-код', 'QRкод', 'пустая_СБП'),
+  'кассовая ссылка_компании': () => companyScreen('Кассовая ссылка', 'кассовая ссылка', 'пустая_СБП'),
+  'сохранение_выбор компании': () => companyScreen('QR-код', 'QRкод', 'пустая_СБП'),
+
+  'пустая_СБП': () => card('sbp', 'empty'),
+  'заполненная карточка': () => card('sbp', 'edit'),
+  'просмотр карточки': () => card('sbp', 'view'),
+  'пустая _интернет': () => card('internet', 'empty'),
+  'интернет_заполненная': () => card('internet', 'edit'),
+  'интернет_просмотр': () => card('internet', 'view'),
+  'пустая_терминал': () => card('terminal', 'edit'),
+  'терминал_заполненная': () => card('terminal', 'edit'),
+  'терминал_просмотр': () => card('terminal', 'view'),
+
+  'по эквайеру_выбор типа': () => subHead('Альфа-Банк', 'Выберите тип эквайринга', 'тип2') + body(`<div class="methods">
+    ${method('&#xE6D1;', 'Интернет-платежи', 'Онлайн-оплата картами на сайтах', 'интернет_компания')}
+    ${method('&#xE915;', 'QR-код СБП', 'Оплата по QR-коду или через приложение банка', 'сохранение_выбор компании')}
+  </div>`),
+
+  'по эквайеру_выбор типа_с терминалом': () => subHead('Альфа-Банк', 'Выберите способ оплаты', 'тип2') + body(`<div class="methods">
+    ${method('&#xE71B;', 'Банковский терминал', 'Оплата картой через терминал в магазине или при доставке', 'пустая_терминал')}
+    ${method('&#xE6D1;', 'Интернет-платежи', 'Онлайн-оплата картами на сайтах', 'интернет_компания')}
+    ${method('&#xE915;', 'QR-код СБП', 'Оплата по QR-коду или через приложение банка', 'сохранение_выбор компании')}
+  </div>`),
+};
+
+/* ---------- Пакет Г: Долями, рассрочка, облачная касса, ЮKassa; «есть договоры» ---------- */
+const dolField = (k, label, ph, type = 'text') => `
+  <div class="cblock__row"><span class="lbl" style="width:84px">${label}</span>
+    <input class="uline" type="${type}" placeholder="${ph}" value="${esc(DOLYAMI[k])}" data-dol="${k}"></div>`;
+const dolHead = (action) => `<div class="crumb"><span class="crumb__icon">&#xEA9F;</span>Рассрочка<span class="crumb__company">Мили</span>${action || ''}</div>`;
+const dolBank = `<div class="bankhead"><img src="../img/banks/dolyami.svg" alt=""><span class="bankhead__name">Долями</span>
+  <input class="uline uline--note" placeholder="Примечание"></div>`;
+const dolForm = () => dolHead() + body(`<div class="cblocks"><div class="cblock">${dolBank}
+    <div class="notice">Заключите договор с сервисом и выполните настройки, следуя <a class="link" href="#" onclick="return false">инструкции</a></div>
+    ${dolField('partner', 'Partner ID', 'Укажите ID')}${dolField('login', 'Логин', 'Укажите логин')}
+    ${dolField('password', 'Пароль', 'Укажите пароль', 'password')}${dolField('key', 'Key ID', 'Укажите Key ID')}${dolField('secret', 'Secret Key', 'Укажите Secret Key')}
+    <button class="btn btn--outlined btn--style-secondary btn--size-m" type="button" data-go="долями3">Подключить</button></div></div>`);
+
+const availTree = (crumb, rows, hintKey, hintGo) => subHead(crumb, 'Можно подключить', crumb === 'Кассовая ссылка' ? 'кассовая ссылка' : 'сохранение') +
+  body(`<div class="card avail">${rows}</div>`) + hint(hintKey, hintGo);
+const aBank = (logo, name, n) => `<div class="avail__row avail__row--bank"><i>&#xE9C1;</i><img src="../img/banks/${logo}" alt=""><span>${name}</span><small>(${n})</small></div>`;
+const aRow = (lvl, name, m, to, p) => `<div class="avail__row avail__row--l${lvl}${to ? ' avail__row--go' : ''}"${go(to)}${pin(p)}>${name}${m ? `<span class="avail__m">${m}</span>` : ''}</div>`;
+
+Object.assign(STATES, {
+  'долями1': () => { Object.keys(DOLYAMI).forEach(k => { if (DOLYAMI[k] === DOLYAMI_DEMO[k]) DOLYAMI[k] = ''; }); return dolForm(); },
+  'долями2': () => { Object.assign(DOLYAMI, DOLYAMI_DEMO); return dolForm(); },
+  'долями3': () => {
+    Object.keys(DOLYAMI_DEMO).forEach(k => { DOLYAMI[k] = DOLYAMI[k] || DOLYAMI_DEMO[k]; });
+    return dolHead(`<button class="save-btn crumb__action" type="button" title="Сохранить" data-toast="Сохранено">&#xE75E;</button>`) +
+      body(`<div class="cblocks"><div class="cblock">${dolBank.replace('<input class="uline uline--note" placeholder="Примечание">', '')}
+        ${dolField('partner', 'Partner ID', '')}${dolField('login', 'Логин', '')}
+        <div class="cblock__row"><span class="lbl" style="width:84px">Пароль</span><button class="link" type="button" data-toast="Смена пароля">Изменить</button></div>
+        ${dolField('key', 'Key ID', 'Укажите Key ID')}${dolField('secret', 'Secret Key', '')}
+        <div class="cblock__row" style="justify-content:flex-end"><span class="lbl">Ждем от банка</span><b style="font-size:20px">1 522</b><span>.49</span></div></div>
+        <div class="cblock"><div class="cblock__row"><span class="lbl">Счет учета</span><button class="link" type="button" data-smenu="acc">${SEL.acc}</button><i class="info-i" data-tip="acc">&#xE64B;</i></div>
+          ${sw('sbp', 'dnds', 'Доходы учитывать без НДС', true)}</div>
+        <div class="cblock cblock--fee"><div class="fee"><span class="fee__title">Комиссия</span><input class="uline fee__input" value="2,5" aria-label="Комиссия, %"><span class="lbl">%</span><span class="lbl">по договору</span><i class="info-i" data-tip="fee">&#xE64B;</i></div>
+          <div class="cblock__row"><span class="lbl">Списать в расходы</span><button class="link" type="button" data-smenu="exp">${SEL.exp}</button></div></div>
+        <div class="cblock"><div class="cblock__title">Точки продаж <button class="plus" type="button" title="Добавить" data-go="Variant2">&#xEADD;</button></div>
+          <div class="cblock__desc">Договор действует для всех точек продаж компании <i class="info-i" data-tip="points">&#xE64B;</i></div></div></div>`);
+  },
+  'компания_рассрочка': () => companyScreen('Рассрочка', 'партнеры', 'долями1').replace('<span class="crumb__acq">Альфа-Банк</span>', '<span class="crumb__acq">Долями</span>'),
+  'сохранение_есть договоры': () => availTree('Сохранение способов оплаты',
+    aBank('alfa.svg', 'Альфа-Банк', 3) + `<div class="avail__row avail__row--grp"><i>&#xE9C1;</i><span>Мили</span><small>(2)</small></div>` +
+    aRow(2, 'QR-код', '', 'заполненная карточка', true) + aRow(2, 'Интернет', '', 'интернет_заполненная') + aRow(1, 'Мили (С-Пб)', 'Интернет', 'интернет_заполненная') +
+    aBank('tbank.svg', 'Т-Банк', 2) + aRow(1, 'Мили', 'Интернет', 'Т-Банк') + aRow(1, 'Компания Тензор', 'Интернет', 'Т-Банк'), 'saving', 'интернет'),
+  'кассовая ссылка_есть договоры': () => availTree('Кассовая ссылка',
+    aBank('alfa.svg', 'Альфа-Банк', 2) + aRow(1, 'Мили (С-Пб)', '', 'заполненная карточка', true) + aRow(1, 'Мили', '', 'заполненная карточка') +
+    aBank('tbank.svg', 'Т-Банк', 2) + aRow(1, 'Мили', '', 'Т-Банк') + aRow(1, 'Компания Тензор', '', 'Т-Банк'), 'cash', 'пустая_СБП'),
+});
+
+/* Окна поверх экрана (в Figma — варианты компонента во весь экран) */
+const closeX = `<button type="button" class="close-button close-button--external close-button--size-l dialog__close" aria-label="Закрыть" data-go="Первый вход"></button>`;
+const MODALS = {
+  'облачная касса': () => `<div class="dialog ykp">${closeX}<div class="ykp__row"><div class="ykp__text">
+      <p class="ykp__title">Чеки от ЮKassa</p>
+      <ul class="ykp__list"><li>Только для оплат через ЮKassa</li><li>Не нужно покупать кассу и<br>фискальный накопитель</li><li>Сниженная комиссия на платежи</li></ul></div>
+      <img class="ykp__img" src="../img/promo/yookassa-receipt.png" alt=""></div>
+      <div class="ykp__actions"><button class="ykp__btn" type="button" data-go="Variant24" data-pin>Подключить</button>
+        <a class="hint__link ykp__link" href="#" onclick="return false">Узнать детали <i aria-hidden="true">&#xEB1C;</i></a></div></div>`,
+  'рассрочка': () => `<div class="dialog promo">${closeX}<div class="promo__text">
+      <p class="promo__title">Рассрочка от Долями</p>
+      <p class="promo__lead">Покупатель платит частями, бизнес наращивает обороты.</p>
+      <ul><li>Гибкие сроки и лимиты</li><li>Подходит для любых каналов продаж</li><li>Подключение за 1 день бесплатно</li></ul>
+      <div class="promo__actions"><button class="btn btn--outlined btn--style-secondary btn--size-m" type="button" data-go="компания_рассрочка">Подключить</button>
+        <a class="hint__link" href="#" onclick="return false">Узнать детали <i aria-hidden="true">&#xEB1C;</i></a></div></div>
+    <img class="promo__img promo__img--wide" src="../img/promo/dolyami-phone.png" alt=""></div>`,
+  'Variant24': () => `<div class="dialog yk">${closeX}<img src="../img/banks/yookassa.svg" alt="">
+      <p class="yk__title">Подключение к ЮKassa</p>
+      <p class="yk__text">Отправьте заявку на подключение эквайринга<br>в несколько кликов</p>
+      <a class="link yk__more" href="#" onclick="return false">Подробнее о сервисе</a>
+      <div class="yk__actions"><button class="btn-primary" type="button" data-confirm="Открытие мастера оформления заявки" data-pin>Отправить заявку</button>
+        <button class="link" type="button" data-confirm="Открытие мастера добавления договора">У меня есть договор</button></div></div>`,
+};
+
+/* Страница «Эквайринг» — Первый вход */
+const pageHTML = () => `
+  <nav class="acc" aria-label="Разделы"><img src="../img/page/accordion.png" alt="Аккордеон Saby: Деньги → Эквайринг" width="200" height="768">
+  </nav>
+  <div class="pg"><div class="pg__user">КВ</div>
+    <div class="side-toolbar__bottom pg__tb"><div class="round round--date" title="Календарь"><b>1</b><small>пн</small></div>
+      <div class="round" title="Звонки">&#xEA8E;</div><div class="round" title="Сообщения">&#xE65D;</div><div class="round round--help" title="Помощь">&#xE9C9;</div></div>
+    <div class="pg__tabs"><span class="is-active" data-t="Оплаты">Оплаты</span><span data-t="Поступления">Поступления</span><span data-t="Отчеты">Отчеты</span></div>
+    <div class="pg__body"><h1 class="pg__title">Выберите эквайера или способ оплаты</h1>
+      <div class="chips">
+        <button class="chip" type="button" data-go="по эквайеру_выбор типа_с терминалом" data-pin><img src="../img/banks/alfa.svg" alt="">Альфа-Банк</button>
+        <span class="chip chip--static"><img src="../img/banks/tbank.svg" alt="">Т-Банк</span>
+        <span class="chip chip--static"><img src="../img/banks/sber.svg" alt="">Сбер</span>
+        <button class="chip" type="button" data-go="Variant24"><img src="../img/banks/yookassa.svg" alt="">ЮKassa</button>
+        <button class="chip chip--more" type="button" data-go="тип2" aria-label="Все эквайеры">&#xEAB4;</button>
+      </div>
+      <div class="pg__cols">
+        <div>${caption('В торговой точке')}<div class="card menu-card">
+          ${menuItem('&#xE71B;', 'Банковский терминал', 'Прием карт через терминал в точке продаж и при доставке заказа', 'терминал')}
+          ${menuItem('&#xE915;', 'QR-код', 'Покупатель сканирует код на экране или чеке и платит в приложении банка', 'QRкод')}
+          ${menuItem('&#xEC92;', 'Кассовая ссылка', 'Табличка у кассы с постоянным QR‑кодом и NFC-меткой', 'кассовая ссылка')}</div></div>
+        <div>${caption('Онлайн')}<div class="card menu-card">
+          ${menuItem('&#xE6D1;', 'Интернет-платежи', 'Оплата картой на сайте или по ссылке из соцсетей и мессенджеров', 'интернет')}
+          ${menuItem('&#xE915;', 'QR-код', 'Покупатель сканирует код на странице оплаты и платит в приложении банка', 'QRкод')}
+          <div class="menu-sub">Дополнительно</div>
+          ${menuItem('&#xE601;', 'Сохранение способов оплаты', 'Для быстрых повторных оплат', 'сохранение')}
+          ${menuItem('&#xE9DD;', 'Чеки от ЮKassa', 'Для онлайн-продаж без покупки кассы', 'облачная касса')}</div></div>
+      </div></div></div>`;
+
+/* ---------- Представления страницы (Figma: «Пустое представление Оплата» 13862:475917 и др.) ---------- */
+const VIEW_ACC = () => pageHTML().split('</nav>')[0] + '</nav>';
+const DAYS = [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31], OFF = [7,13,21,27];
+const chartEmpty = () => `<div class="chart">
+    <div class="chart__y"><span class="chart__unit">тыс</span><div class="chart__ticks"><span>150</span><span>100</span><span>50</span><span>0</span></div></div>
+    <div class="chart__plot"><div class="chart__grid"><i></i><i></i><i></i>
+      <div class="chart__x">${DAYS.map(d => `<span${OFF.includes(d) ? ' class="is-off"' : ''}>${d}</span>`).join('')}</div></div>
+      <div class="chart__graph"><img src="../img/graphs/empty.svg" alt=""></div></div></div>`;
+const POINTS_QR = ['Ресторан на Фрунзе','Основная','Кафе на Беговой','Столовка №1','Отделение ресторана 1','Столовая','Ресторан Мили','Ресторан','Точка 1'];
+const TERMS = [['Ресторан Мили','235885666'],['Столовая','235847789'],['Кафе №1','247844120'],['Кафетерий у реки','235847789'],['Столовая №2','235847789'],['На Кузминской','784595876'],['Ресторан на ул. Угличской','256874963']];
+const EMPTY_TYPE = {   // «Тип эквайринга» — варианты карточки договора в мастере (Figma: карточка договора раздельная)
+  internet: { icon: '&#xE6D1;', fee: '2.0%', sum: '0', list: `<div class="dcard__title">Точки продаж <button class="dcard__plus" type="button" title="Добавить">&#xEADD;</button></div>
+      <div class="dcard__hint">Договор действует для всех точек<br>продаж компании <i class="info-i" title="Подсказка">&#xE64B;</i></div>` },
+  qr: { icon: '&#xE915;', fee: '0.7%', sum: '<small>тыс</small>28 150', list: `<div class="dcard__title">Точки продаж <button class="dcard__plus" type="button" title="Добавить">&#xEADD;</button></div>
+      <div>${POINTS_QR.map(n => `<div class="dcard__item">${n}</div>`).join('')}</div>` },
+  terminal: { icon: '&#xE71B;', fee: '2.0%', sum: '<small>тыс</small>28 150', list: `<div class="dcard__title">Терминал <button class="dcard__plus" type="button" title="Добавить">&#xEADD;</button></div>
+      <div>${TERMS.map(([n, id]) => `<div class="dcard__item">${n}<small>${id}</small></div>`).join('')}</div>` },
+};
+const viewShell = (master, reg, opts = {}) => `${VIEW_ACC()}
+  <div class="vw"><div class="vw__main">
+    <div class="vw__head"><div><button class="add-btn" type="button" title="Создать" data-pop="add" data-pin>&#xEADD;</button></div>
+      <div class="vw-search"><span>Найти</span><b data-pop="period">${opts.period || 'Июль'}${opts.period ? ' <i>&#xE66C;</i>' : ''}</b></div><div class="vw-filter" data-pop="filter" title="Фильтр">&#xE94C;</div></div>
+    <div class="vw__tabs"><div class="vw__tab is-active"><span>Оплаты</span></div><div class="vw__tab" data-toast="Вкладка «Поступления» — в демо не входит"><span>Поступления</span></div><div class="vw__tab" data-toast="Вкладка «Отчеты» — в демо не входит"><span>Отчеты</span></div></div>
+    <div class="vw__body"><div class="vw__master">${master}</div><div class="vw__reg">${reg}</div></div></div>
+    <aside class="vw-tb"><div class="vw-tb__user">КВ</div><div class="vw-tb__ic" data-toast="Настройка виджетов — в демо не входит">&#xE75D;</div><div class="vw-tb__ic" data-toast="Редактирование — в демо не входит">&#xE644;</div><div class="vw-tb__ic" data-toast="Ссылки — в демо не входит">&#xE6A7;</div>
+      <div class="side-toolbar__bottom"><div class="round round--date" title="Календарь"><b>1</b><small>пн</small></div>
+        <div class="round" title="Звонки">&#xEA8E;</div><div class="round" title="Сообщения">&#xE65D;</div><div class="round round--help" title="Помощь">&#xE9C9;</div></div></aside></div>`;
+const emptyView = (type, search) => {
+  const t = EMPTY_TYPE[type];
+  const master = `<div class="dcard dcard--head" data-card="интернет_заполненная" data-pin><div class="dcard__row"><div class="dcard__name"><img src="../img/banks/alfa.svg" alt="">Альфа-Банк <i class="dcard__ok">&#xE9EA;</i></div><span class="dcard__lbl">Выручка</span></div>
+      <div class="dcard__cnt"><span class="dcard__fee"><i>${t.icon}</i>${t.fee}</span><span class="dcard__sum">${t.sum}</span></div></div>
+    <div class="dcard dcard--list">${t.list}</div>`;
+  const reg = `<section class="dyn"><h2 class="dyn__title">Динамика оплат</h2><div class="dyn__in"><div class="dyn__empty">Покажем информацию, когда появятся первые продажи</div>${chartEmpty()}</div></section>
+    <div class="reg reg--empty"><div class="stub">${search
+      ? '<div class="stub__title">Нет результатов поиска</div><div class="stub__text">Просмотр некоторых документов может быть ограничен правами - обратитесь к администратору</div>'
+      : '<div class="stub__title">Пока нет оплат</div><div class="stub__text">Начните принимать оплаты или создайте их самостоятельно</div>'}</div></div>`;
+  return viewShell(master, reg, search ? { period: '12.12.25-13.12.25' } : {});
+};
+const VIEWS = {
+  'пустое_интернет': () => emptyView('internet'),
+  'пустое_QR': () => emptyView('qr'),
+  'пустое_терминал': () => emptyView('terminal'),
+  'пустое_поиск': () => emptyView('internet', true),
+  'пустое_поиск_QR': () => emptyView('qr', true),
+  'пустое_поиск_терминал': () => emptyView('terminal', true),
+};
+
+/* Типовое (Figma: «1 НО 1 договор Оплата» 13862:475989, «1 НО, несколько договоров Оплата» 13862:477061) */
+const counters = (list, fit) => `<div class="cnt${fit ? ' cnt--fit' : ''}">${fit ? '' : '<div class="cnt__track">'}${list.map(([l, v, ic, cls]) =>
+  `<div class="cnt__item"><div class="cnt__lbl">${l}</div><div class="cnt__val">${v}${ic ? `<i class="${cls || ''}">${ic}</i>` : ''}</div></div>`).join('')}${fit ? '' : '</div><span class="cnt__more" data-cnt title="Прокрутить"></span>'}</div>`;
+const chartData = () => `<div class="chart chart--data">
+    <div class="chart__y"><span class="chart__unit">тыс</span><div class="chart__ticks"><span>800</span><span>400</span><span>200</span><span>0</span></div></div>
+    <div class="chart__plot"><div class="chart__grid"><i></i><i></i><i></i>
+      <div class="chart__x">${DAYS.map(d => `<span${OFF.includes(d) ? ' class="is-off"' : ''}>${d}</span>`).join('')}</div></div>
+      <div class="chart__graph"><img src="../img/graphs/compare.svg" alt=""></div></div></div>`;
+const dynData = (prev, cur, univ) => `<section class="dyn dyn--data"><h2 class="dyn__title">Динамика оплат</h2>
+    <div class="cmp"><div class="cmp__nav"><div class="cmp__arrows"><span></span><span></span></div><div class="cmp__per">за месяц</div></div>
+      <div class="cmp__vals"><div class="cmp__col"><span class="cmp__seg">Июн'24${univ ? '<i class="cmp__x" title="Убрать сравнение">&#xE66C;</i>' : ''}</span><span class="cmp__num">${prev}</span></div>
+        <span class="cmp__swap">&#xE9EB;</span>
+        <div class="cmp__cur"><div class="cmp__col"><span class="cmp__seg cmp__seg--cur">Июл'24</span><span class="cmp__num cmp__num--cur">${cur}</span></div><span class="cmp__delta">+17%</span></div></div></div>
+    ${chartData()}</section>`;
+const rgRows = (days) => `<div class="rg">${days.map(([d, rows]) => `<div class="rg__day">${d}</div>${rows.map(([t, ic, name, cm, bank, sum]) =>
+  `<div class="rg__row"><span class="rg__t">${t}</span>${ic ? `<span class="rg__ic">${ic}</span>` : ''}${name ? `<span class="rg__name${name === 'Покупатель не указан' ? ' is-none' : ''}">${name}</span>` : ''}${cm ? `<span class="rg__cm">${cm}</span>` : '<span class="rg__cm"></span>'}${bank ? `<span class="rg__bank">${bank}</span>` : ''}<span class="rg__sum${sum.startsWith('-') ? ' is-neg' : ''}">${sum}<small>.00</small></span></div>`).join('')}`).join('')}</div>`;
+const RG_ONE = [['26 июл, ср', [['17:40', '', 'Выручка розницы', '', '', '1 500']]], ['25 июл, вт', [['17:35', '', 'Выручка розницы', '', '', '5 000']]],
+  ['24 июл, пн', [['18:35', '', 'Выручка розницы', '', '', '5 442']]], ['23 июл, вс', [['19:25', '', 'Выручка розницы', '', '', '5 442']]],
+  ['22 июл, сб', [['17:18', '', 'Выручка розницы', '', '', '5 600'], ['17:15', '', 'Выручка розницы', '', '', '- 200']]], ['21 июл, пт', [['18:00', '', 'Выручка розницы', '', '', '5 000']]]];
+const W = '&#xE6D1;', Q = '&#xE915;';
+const RG_MANY = [['26 июл, ср', [['20:40', W, 'Сан-Микс', 'Оплата по счету №', 'Альфа-Банк QR', '31 957'], ['20:35', Q, 'Бытин С.А.', 'Оплата по счету №', 'Альфа-Банк QR', '1 000'],
+  ['20:35', W, 'ТКД Шесть', 'Оплата по счету №', 'Сбербанк', '1 442'], ['20:25', W, 'Анисимова И.Ф.', 'Оплата по счету ...', 'Альфа-Банк QR', '1 442'],
+  ['20:15', Q, '', 'Оплата по счету № <b>4114 от 12.09....</b>', 'Сбербанк', '5 600'], ['20:00', W, 'Маркетсэлл', 'Оплата по счету ...', 'Сбербанк', '1 000'],
+  ['19:56', W, 'Покупатель не указан', '', '', '1 000'], ['19:56', W, 'Ассоциаци', 'Оплата по счету №', 'Альфа-Банк QR', '1 000'],
+  ['19:35', W, '', 'Оплата по счету № <b>457826 от 12.0...</b>', 'Сбербанк', '200'], ['19:20', W, '', 'Оплата по счету № <b>472888 от 14.0...</b>', 'Сбербанк', '115']]]];
+const typicalOne = (type) => {
+  const t = type === 'internet' ? { ...EMPTY_TYPE.qr, icon: '&#xE6D1;', fee: '2.0%', sum: '300 000' } : EMPTY_TYPE[type];
+  const master = `<div class="dcard dcard--head dcard--link" data-card="интернет_заполненная" data-pin><div class="dcard__row"><div class="dcard__name"><img src="../img/banks/alfa.svg" alt="">Альфа-Банк</div><span class="dcard__lbl">Выручка</span></div>
+      <div class="dcard__cnt"><span class="dcard__fee"><i>${t.icon}</i>${t.fee}</span><span class="dcard__sum">${t.sum}</span></div></div>
+    <div class="dcard dcard--list dcard--pts">${t.list}</div>`;
+  const reg = counters([['Комиссия', '5 700', '&#xEBAD;'], ['Приход', '368 500', '&#xE672;', 'up'], ['Возврат', '68 500', '&#xE673;', 'down']], true)
+    + dynData('275 654', '300 000') + rgRows(RG_ONE);
+  return viewShell(master, reg);
+};
+const typicalMany = () => {
+  const master = `<div class="mst"><div class="mst__head"><span data-pop="cut"><i>&#xE9E3;</i><em class="mst__cut">По компании</em></span><span data-pop="sum"><em class="mst__sumlbl">Выручка</em></span></div>
+    <div class="mst__row mst__row--all"><span class="mst__name">Все</span><span class="mst__sum">646 900</span></div>
+    <div class="mst__row"><img src="../img/banks/alfa.svg" alt=""><span class="mst__name">Альфа-Банк</span><i class="mst__chev">&#xE9C1;</i><span class="mst__sum">646 900</span></div>
+    <div class="mst__row mst__row--l2"><span class="mst__name" style="margin-left:20px">QR-код</span><span class="mst__type"><i>&#xE915;</i></span><span class="mst__sum">346 900</span></div>
+    <div class="mst__row mst__row--l2"><span class="mst__name" style="margin-left:20px">Интернет</span><span class="mst__type"><i>&#xE6D1;</i>2.0%</span><span class="mst__sum">300 000</span></div>
+    <div class="mst__row"><img src="../img/banks/sber.svg" alt=""><span class="mst__name">Сбербанк</span><span class="mst__type"><i>&#xE71B;</i></span><span class="mst__sum"></span></div></div>`;
+  const reg = counters([['Комиссия', '207 506 <small>2.21 %</small>'], ['Ждем от банка', '45 600', '&#xEB5B;'], ['Приход', '689 800', '&#xE696;'], ['Возврат', '42 900', '&#xEA2E;']])
+    + dynData('523 600', '646 900') + rgRows(RG_MANY);
+  return viewShell(master, reg);
+};
+VIEWS['типовое_интернет'] = () => typicalOne('internet');
+VIEWS['типовое_QR'] = () => typicalOne('qr');
+VIEWS['типовое_терминал'] = () => typicalOne('terminal');
+VIEWS['типовое_много'] = typicalMany;
+
+/* Максимальное (Figma: «По компании Оплаты» 13862:468983; «Новый» 30912:252547, 30912:265837, 33063:304765) */
+const RG_MAX = [['26 июл, ср', [['20:40', W, 'Сан-Микс', 'Оплата по счету №', 'Компания Тен...', '31 957'], ['20:35', Q, 'Бытин С.А.', 'Оплата по счету №', 'Мили', '1 000'],
+  ['20:35', W, 'ТКД Шесть', 'Оплата по счету №', 'Компания Тензор', '1 442'], ['20:25', W, 'Анисимова И.Ф.', 'Оплата по счету №', 'Мили', '1 442'],
+  ['20:15', Q, '', 'Оплата по счету № <b>4114 от 12.09....</b>', 'Компания Тензор', '5 600'], ['20:00', W, 'Маркетсэлл', 'Оплата по счету №', 'Компания Тензор', '1 000'],
+  ['19:56', W, 'Покупатель не указан', '', '', '1 000'], ['19:56', W, 'Ассоциация бухгалтеров', '', 'Мили', '1 000'],
+  ['19:35', W, '', 'Оплата по счету № <b>457826 от 12.0...</b>', 'Компания Тензор', '200'], ['19:20', W, '', 'Оплата по счету № <b>472888 от 14.0...</b>', 'Квеста', '115']]]];
+const MAX_VAR = {
+  cur:   { all: '21 450 575', sums: ['11 450 640', '28 150', '27 195', '', '2 903 216'], fee: '2.21 %', second: ['Ждем от банка', '478 540', '&#xEB5B;'], inc: '&#xE696;' },
+  blue:  { all: '21 450 575', sums: ['11 450 640', '28 150', '27 195', '', '2 903 216'], fee: '2.25%', second: ['Ждем от банка', '478 540', '&#xEB5B;'], inc: '&#xEC91;', cls: 'mst--blue', dark: 1 },
+  grey:  { all: '478 540', sums: ['254 300', '27 560', '38 400', '', '158 280'], fee: '2.21%', second: ['Выручка', '21 450 640', '&#xE95B;'], inc: '&#xEC91;', cls: 'mst--uline', dark: 1 },
+  icon:  { all: '478 540', sums: ['254 300', '27 560', '38 400', '', '158 280'], fee: '2.2 %', second: ['Выручка', '21 450 640', '&#xE95B;'], inc: '&#xEC91;', cls: 'mst--uline', dark: 1 },
+};
+const OPEN_CO = new Set();
+const CO_KIDS = {   // раскрытые компании (Figma: state=ТезорОткрыт, Property 1=Открыт)
+  0: [[1, 'Райффайзенбанк', Q, '2.2%', '12'], [1, 'Сбербанк новый', W, '2.0%', '10 874 540'], [1, 'Т-Банк', Q, '0.7%', '1 477 500']],
+  1: [[1, 'Альфа-Банк', '', '', '28 150'], [2, 'QR-код', Q, '', '28 150'], [2, 'Интернет', W, '2.0%', '12 321', 1], [1, 'Сбербанк', '&#xE71B;', '', '']],
+  2: [[1, 'ЮKassa', '', '', '27 195'], [2, 'QR-код', Q, '0.7%', '10 874 540', 1], [2, 'Интернет', W, '2.0%', '27 195']],
+};
+const COS = ['Компания Тензор', 'Академия Саби', 'Квеста Бухобслуживани ф...', 'Квеста', 'Мили', 'Мили (С-Сб) (Мили СПб)', 'Саби Парк'];
+const CONN = [['&#xE71B;', 'Терминал', 'терминал'], ['&#xE915;', 'QR-код', 'QRкод'], ['&#xE6D1;', 'Интернет-платежи', 'интернет'],
+  ['&#xEC92;', 'Кассовая ссылка', 'кассовая ссылка'], ['&#xE9DD;', 'Чеки от ЮKassa', 'облачная касса'], ['&#xE601;', 'Сохранение способов оплаты', 'сохранение']];
+const CONN_LIST = ['терминал', 'интернет', 'кассовая ссылка', 'QRкод', 'облачная касса', 'сохранение'];   // порядок как в макете
+const CONN_PLAIN = ['терминал', 'интернет', 'QRкод', 'кассовая ссылка', 'облачная касса', 'сохранение'];  // без иконок: QR-код и Чеки поднимаются на строку выше
+const connBlock = () => AX.conn !== 'chips'
+  ? `<div class="conn conn--list"><div class="conn__cap">Можно подключить</div><div class="conn__list">${(AX.conn === 'plain' ? CONN_PLAIN : CONN_LIST).map(go => CONN.find(c => c[2] === go)).map(([ic, t, go]) =>
+      `<button class="conn__it" type="button" data-conn="${go}"${go === 'терминал' || go === 'QRкод' ? ' data-pin' : ''}>${AX.conn === 'list' ? `<i>${ic}</i>` : ''}${t}</button>`).join('')}</div></div>`
+  : `<div class="conn"><div class="conn__cap">Можно подключить</div><div class="conn__chips">${CONN.map(([ic, t, go]) =>
+      `<button class="conn__chip" type="button" data-conn="${go}"><i>${ic}</i>${t}</button>`).join('')}</div></div>`;
+const maximal = (key, univ) => {
+  const v = MAX_VAR[key];
+  const master = `<div class="mst ${v.cls || ''}"><div class="mst__head"><span data-pop="cut"><i>&#xE9E3;</i><em class="mst__cut">По компании</em></span><span data-pop="sum"><em class="mst__sumlbl">Выручка</em></span></div>
+    <div class="mst__row mst__row--all"><span class="mst__name">Все</span><span class="mst__sum">${v.all}</span></div>
+    ${COS.map((c, i) => { const open = OPEN_CO.has(i) && CO_KIDS[i];
+      return `<div class="mst__row mst__row--co${open ? ' is-open' : ''}" ${CO_KIDS[i] ? `data-co="${i}"` : `data-toast="«${c}» — провал в компанию, в демо не входит"`}><span class="mst__name">${c}</span><i class="mst__chev">${open ? '&#xE9C1;' : '&#xE9C2;'}</i><span class="mst__sum">${v.sums[i] || ''}</span></div>`
+        + (open ? CO_KIDS[i].map(([lvl, name, ic, fee, sum, grey]) => `<div class="mst__row mst__sub${lvl === 2 ? ' mst__sub--l2' : ''}"><span class="mst__name">${name}</span>${ic ? `<span class="mst__type"><i>${ic}</i>${fee}</span>` : ''}<span class="mst__sum"${grey ? ' style="color:var(--text-unaccented_text-color)"' : ''}>${sum}</span></div>`).join('') : ''); }).join('')}</div>`;
+  const reg = counters([['Комиссия', `207 506 <small>${v.fee}</small>`], v.second, ['Приход', '21 614 575', v.inc], ['Возврат', '163 975', '&#xEA2E;']]).replace('class="cnt"', `class="cnt${v.dark ? ' cnt--dark' : ''}"`)
+    + dynData('21 030', '21 450', univ) + rgRows(RG_MAX);
+  return viewShell(key === 'cur' ? master + connBlock() : master, reg);
+};
+VIEWS['макс_текущий'] = () => maximal('cur');
+VIEWS['макс_универсальный'] = () => maximal('cur', true);
+VIEWS['макс_синие'] = () => maximal('blue');
+VIEWS['макс_серые'] = () => maximal('grey');
+VIEWS['макс_иконка'] = () => maximal('icon');
+
+/* ---------- Переключение ---------- */
+const stage = document.getElementById('stage');
+const screen = document.getElementById('screen');
+const contractEl = document.querySelector('.contract');
+const modalEl = document.getElementById('modal');
+const toastEl = document.getElementById('toast');
+let toastTimer, frame;
+document.getElementById('page').innerHTML = pageHTML();
+
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('is-shown');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), 1800);
+}
+let current = 'Первый вход';
+function render(id) {
+  if (id === 'тип2' || id === 'тип2_24') ACQ = id;
+  if (id !== current) { TE.open = false; if (!ED.key || !Object.values(CARDS[ED.key].states).includes(id)) ED.open = null; }
+  current = id; companyQuery = ''; closeTip(); if (typeof closeSmenu === 'function') closeSmenu();
+  COMPANIES.forEach((c, i) => { if (c.points) c.open = i === 0; }); // как в макете: первая компания раскрыта
+  modalEl.hidden = true; modalEl.innerHTML = '';
+  const pageEl = document.getElementById('page');
+  syncPanel(id);
+  if (VIEWS[id]) { contractEl.hidden = true; overView = null; OPEN_CO.clear(); pageEl.innerHTML = VIEWS[id](); pageEl.dataset.view = id; return; }
+  if (pageEl.dataset.view && !(overView && (STATES[id] || MODALS[id]))) { pageEl.innerHTML = pageHTML(); delete pageEl.dataset.view; overView = null; }
+  if (id === 'Первый вход') { contractEl.hidden = true; return; }
+  if (MODALS[id]) { contractEl.hidden = true; modalEl.innerHTML = MODALS[id](); modalEl.hidden = false; return; }
+  contractEl.hidden = false; screen.innerHTML = STATES[id]();
+  screen.querySelectorAll('.contract__body').forEach(attachScroll);
+}
+
+/* Полоса прокрутки как в Saby: оборачиваем область и рисуем свой ползунок */
+function attachScroll(body) {
+  const wrap = document.createElement('div'); wrap.className = 'scroll';
+  body.replaceWith(wrap); wrap.appendChild(body);
+  const bar = document.createElement('div'); bar.className = 'vsb';
+  bar.innerHTML = '<div class="vsb__thumb"></div>'; wrap.appendChild(bar);
+  const thumb = bar.firstChild;
+  const update = () => {
+    const { scrollHeight: sh, clientHeight: ch, scrollTop: st } = body;
+    bar.hidden = sh <= ch + 1; if (bar.hidden) return;
+    const track = bar.clientHeight - 4, h = Math.max(24, track * ch / sh);
+    thumb.style.height = h + 'px'; thumb.style.top = ((track - h) * st / (sh - ch)) + 'px';
+  };
+  body.addEventListener('scroll', update); new ResizeObserver(update).observe(body); update();
+  thumb.addEventListener('mousedown', (e) => {          // перетаскивание ползунка
+    e.preventDefault(); bar.classList.add('is-drag');
+    const y0 = e.clientY, st0 = body.scrollTop, k = (body.scrollHeight - body.clientHeight) / (bar.clientHeight - 4 - thumb.offsetHeight);
+    const move = (ev) => { body.scrollTop = st0 + (ev.clientY - y0) / frame.scale * k; };
+    const up = () => { bar.classList.remove('is-drag'); removeEventListener('mousemove', move); removeEventListener('mouseup', up); };
+    addEventListener('mousemove', move); addEventListener('mouseup', up);
+  });
+  bar.addEventListener('mousedown', (e) => {            // клик по дорожке — прокрутка к месту
+    if (e.target !== bar) return;
+    const r = bar.getBoundingClientRect(); body.scrollTop = ((e.clientY - r.top) / r.height) * body.scrollHeight - body.clientHeight / 2;
+  });
+}
+function open(id) {
+  if (id === 'тип2') id = ACQ;
+  if (STATES[id] || MODALS[id] || VIEWS[id] || id === 'Первый вход') { render(id); return; }
+  toast(OTHER[id] || `«${id}» — нет в макете`);
+}
+/* Подсказки ⓘ — тексты из прототипа Figma, открываются по наведению */
+const TIPS = {
+  acc: { w: 270, html: 'Оплаты покупателей учитываются в доходах УСН и Патента при зачислении денег на расчетный счет, в платеже «Поступление от эквайера»' },
+  nds: { w: 436, html: 'Доходы, получаемые по этому договору эквайринга, относить к деятельности, освобожденной от НДС по ст. 149 НК. В платежах и документах по эквайрингу по умолчанию будет устанавливаться «без НДС»' },
+  points: { w: 214, left: true, html: 'Если вы хотите указать конкретную точку, выберите ее из списка' },   // infobox 18816:109688, «нос» слева
+  fee: { w: 440, html: '<div class="tip__title">Укажите % комиссии по договору</div>Saby рассчитает сумму комиссии по договору и сравнит ее с той, которую фактически удержал банк. Результат можно посмотреть в <span class="link" data-toast="Отчет «Комиссия» — в демо не входит">отчете «Комиссия»</span>' },
+};
+let tipEl = null, tipFor = null;
+function closeTip() { if (tipEl) { tipEl.remove(); tipEl = null; tipFor = null; } }
+function openTip(icon) {   // как infobox в макете: над иконкой, «нос» снизу справа указывает на иконку
+  closeTip();
+  const t = TIPS[icon.dataset.tip]; tipFor = icon;
+  tipEl = document.createElement('div'); tipEl.className = 'tip' + (t.left ? ' tip--l' : ''); tipEl.style.width = t.w + 'px';
+  tipEl.innerHTML = `<div class="tip__box">${t.html}<button class="tip__x" type="button" aria-label="Закрыть"></button></div><i class="tip__nose"></i>`;
+  stage.appendChild(tipEl);
+  const st = stage.getBoundingClientRect(), a = icon.getBoundingClientRect(), k = frame.scale || 1;
+  const cx = (a.left + a.width / 2 - st.left) / k, top = (a.top - st.top) / k;
+  tipEl.style.left = (t.left ? cx - 10 - 9.2 : cx - (t.w - 10 - 9.2)) + 'px';
+  tipEl.style.top = (top - 2 - tipEl.offsetHeight) + 'px';
+}
+/* Открываются по наведению на ⓘ; пока курсор на иконке или на самой подсказке — не закрываются */
+let tipTimer = null;
+stage.addEventListener('mouseover', (e) => {
+  const i = e.target.closest('.info-i[data-tip]');
+  if (i) { clearTimeout(tipTimer); if (tipFor !== i) openTip(i); return; }
+  if (tipEl && tipEl.contains(e.target)) { clearTimeout(tipTimer); return; }
+  if (tipEl) { clearTimeout(tipTimer); tipTimer = setTimeout(closeTip, 200); }
+});
+stage.addEventListener('mouseleave', () => { clearTimeout(tipTimer); tipTimer = setTimeout(closeTip, 200); });
+stage.addEventListener('click', (e) => {
+  if (e.target.closest('.info-i[data-tip]')) { e.stopImmediatePropagation(); return; }
+  if (tipEl && (e.target.closest('.tip__x') || !tipEl.contains(e.target))) closeTip();
+}, true);
+stage.addEventListener('scroll', closeTip, true);
+/* Меню выбора: текст выбранного пункта встает на место ссылки */
+let smEl = null;
+function closeSmenu() { if (smEl) { smEl.remove(); smEl = null; } }
+function openSmenu(a) {
+  closeSmenu(); closeTip();
+  const k = a.dataset.smenu, cur = k === 'pt' ? TE.pt : k === 'pt2' ? ED.pt : k === 'wp' ? ED.wp : SEL[k], items = SMENU[k]();
+  smEl = document.createElement('div'); smEl.className = 'smenu';
+  if (SMENU_W[k]) smEl.style.width = SMENU_W[k] + 'px';
+  smEl.innerHTML = items.map(([t, d]) => `<div class="smenu__it${t === cur ? ' is-sel' : ''}" data-smpick="${esc(t)}"><i class="smenu__mk"></i>
+    <span class="smenu__tx"><span class="smenu__t">${t}</span>${d ? `<span class="smenu__d">${d}</span>` : ''}</span></div>`).join('')
+    + '<button class="smenu__x" type="button" aria-label="Закрыть"></button>';
+  stage.appendChild(smEl);
+  const st = stage.getBoundingClientRect(), r = a.getBoundingClientRect(), kf = frame.scale || 1;
+  const sel = smEl.querySelector('.is-sel .smenu__t') || smEl.querySelector('.smenu__t');
+  const t0 = sel.getBoundingClientRect(), m0 = smEl.getBoundingClientRect();
+  let left = (r.left - st.left) / kf - (t0.left - m0.left) / kf;
+  let top = (r.top - st.top) / kf - (t0.top - m0.top) / kf - ((t0.height - r.height) / 2) / kf;
+  left = Math.max(8, Math.min(left, 1024 - 22 - smEl.offsetWidth));
+  top = Math.max(8, Math.min(top, 768 - 8 - smEl.offsetHeight));
+  smEl.style.left = left + 'px'; smEl.style.top = top + 'px';
+  smEl.dataset.k = k;
+}
+stage.addEventListener('click', (e) => {
+  if (!smEl) return;
+  const it = e.target.closest('[data-smpick]');
+  if (it && smEl.contains(it)) {
+    const k = smEl.dataset.k, v = it.dataset.smpick;
+    if (k === 'pt') TE.pt = v; else if (k === 'pt2') ED.pt = v; else if (k === 'wp') ED.wp = v; else SEL[k] = v;
+    closeSmenu(); render(current); e.stopImmediatePropagation(); return;
+  }
+  if (smEl.contains(e.target) && !e.target.closest('.smenu__x')) { e.stopImmediatePropagation(); return; }
+  closeSmenu();
+  if (!e.target.closest('[data-smenu]')) e.stopImmediatePropagation();
+}, true);
+stage.addEventListener('input', (e) => { if (e.target.id === 'te-id') TE.id = e.target.value; if (e.target.id === 'ce-id') ED.id = e.target.value; });
+function confirmBox(text) {
+  const box = document.createElement('div'); box.className = 'modal';
+  box.innerHTML = `<div class="dialog confirm"><p>${esc(text)}</p><button class="btn btn--outlined btn--style-secondary btn--size-m" type="button" data-ok>ОК</button></div>`;
+  stage.appendChild(box);
+}
+stage.addEventListener('click', (e) => {
+  const ok = e.target.closest('[data-ok]'); if (ok) { ok.closest('.modal').remove(); return; }
+  const cf = e.target.closest('[data-confirm]'); if (cf) { confirmBox(cf.dataset.confirm); return; }
+  const tog = e.target.closest('[data-toggle]');
+  if (tog) {                       // раскрыть / свернуть компанию
+    e.preventDefault();
+    const c = COMPANIES[+tog.dataset.toggle]; c.open = !c.open;
+    document.getElementById('tree').outerHTML = companyTree(document.getElementById('tree').dataset.next);
+    return;
+  }
+  if (e.target.closest('.search')) return;
+  const pw = e.target.closest('[data-pw]');
+  if (pw) { CARDS[pw.dataset.pw].pwEdit = true; render(current); return; }   // «Изменить» пароль
+  const del = e.target.closest('[data-delterm]');
+  if (del) { CARDS.terminal.terminals.splice(+del.dataset.delterm, 1); render(current); return; }
+  const add = e.target.closest('[data-addterm]');
+  if (add) {   // в просмотре «+» переводит карточку в редактирование и сразу открывает строку
+    if (e.target.closest('.is-view')) { render(CARDS.terminal.states.edit); }
+    Object.assign(TE, { open: true, pt: '', id: '', idEdit: false }); render(current); return;
+  }
+  const ad = e.target.closest('[data-add]');
+  if (ad) {
+    const key = ad.dataset.key;
+    if (ad.closest('.is-view')) render(CARDS[key].states.edit);
+    Object.assign(ED, { open: ad.dataset.add, key, id: '', wp: '', pt: '' }); render(current);
+    if (ED.open === 'cash') { const i = document.getElementById('ce-id'); if (i) i.focus(); }
+    return;
+  }
+  if (e.target.closest('[data-edx]')) { ED.open = null; render(current); return; }
+  const edOk = e.target.closest('[data-edok]');
+  if (edOk) {
+    const c = CARDS[ED.key];
+    if (edOk.dataset.edok === 'cash') { if (!ED.id) { toast('Введите ID ссылки'); return; } c.cashList.push([ED.id, ED.wp]); }
+    else { if (!ED.pt) { toast('Выберите точку продаж'); return; } c.ptList.push(ED.pt); }
+    ED.open = null; render(current); return;
+  }
+  const dl = e.target.closest('[data-del]');
+  if (dl) { const key = Object.keys(CARDS).find(k => Object.values(CARDS[k].states).includes(current));
+    (dl.dataset.del === 'cash' ? CARDS[key].cashList : CARDS[key].ptList).splice(+dl.dataset.i, 1); render(current); return; }
+  const sm = e.target.closest('[data-smenu]');
+  if (sm) { if (!sm.closest('.is-view')) openSmenu(sm); return; }
+  if (e.target.closest('[data-teid]')) { TE.idEdit = true; render(current); const i = document.getElementById('te-id'); if (i) i.focus(); return; }
+  if (e.target.closest('[data-tex]')) { TE.open = false; render(current); return; }
+  if (e.target.closest('[data-teok]')) {
+    if (!TE.pt) { toast('Выберите точку продаж'); return; }
+    CARDS.terminal.terminals.push([TE.pt, TE.id || '—']); TE.open = false; render(current); return;
+  }
+  const t = e.target.closest('[data-toast]');
+  if (t) { if (!t.closest('.is-view')) toast(t.dataset.toast); return; }
+  const el = e.target.closest('[data-go]');
+  if (el) { e.preventDefault(); open(el.dataset.go); }
+});
+stage.addEventListener('change', (e) => {   // переключатели карточки
+  const s = e.target.dataset.sw; if (s) CARDS[e.target.dataset.card].sw[s] = e.target.checked;
+});
+stage.addEventListener('input', (e) => {
+  const f = e.target.dataset.f; if (f) { CARDS[e.target.dataset.card][f] = e.target.value; return; }  // поля карточки
+  const d = e.target.dataset.dol; if (d) { DOLYAMI[d] = e.target.value; return; }                       // поля «Долями»
+  if (!e.target.matches('[data-search]')) return;  // поиск по компаниям и точкам продаж
+  companyQuery = e.target.value;
+  document.getElementById('tree').outerHTML = companyTree(e.target.dataset.search);
+});
+
+/* ---------- Клики в представлениях (по прототипу Figma) ---------- */
+const POPS = {
+  add: () => `<div class="pop pop--menu" style="width:312px"><div class="pop__cap">создать<span><i>&#xE662;</i><i>&#xE9AA;</i></span></div>
+    ${['Выручка розницы', 'Оплата по документу', 'Возврат по документу', 'Оплата от розничного покупателя', 'Возврат от розничного покупателя'].map(t => `<div class="pop__it" data-pick="${t}">${t}</div>`).join('')}
+    <div class="pop__sep"></div>
+    <div class="pop__it pop__it--ic" data-pick="add-contract" data-pin><i>&#xE63D;</i><span>Добавить договор</span></div>
+    <div class="pop__it pop__it--ic" data-pick="Загрузить отчет"><i>&#xEA30;</i><span>Загрузить отчет<small>Загрузите файлы в формате XLSX, CSV, TXT</small></span></div></div>`,
+  period: () => `<div class="pop" style="width:251px"><div class="pop__cap pop__cap--f">Фильтр <small>Детальнее</small></div>
+    ${[['Сегодня'], ['Вчера'], ['Неделя'], ['Месяц', 'июль', 'Июль'], ['Год', '2026', '2026'], ['За период']].map(([t, h, v]) => `<div class="pop__it" data-period="${v || t}">${t}${h ? ` <small>${h}</small>` : ''}</div>`).join('')}</div>`,
+  cut: () => `<div class="pop" style="width:154px">${['По компании', 'Эквайеру', 'Типу оплат'].map(t => `<div class="pop__it" data-cut="${t}">${t}</div>`).join('')}</div>`,
+  sum: () => `<div class="pop" style="width:238px"><div class="pop__cap">показывать сумму</div>${['Выручки', 'Ждем от банка'].map(t => `<div class="pop__it" data-sumlbl="${t}">${t}</div>`).join('')}</div>`,
+  filter: () => `<div class="pop pop--filter"><div class="pop__cap pop__cap--f">Фильтр</div>
+    <div class="flt__row"><b>Июль</b></div><div class="flt__row"><b>Действующие</b></div>
+    <div class="flt__cap">Можно отобрать</div>
+    <div class="flt__cols"><span>Связь с документом-основанием</span><span>Сумму</span><span>С поступлением от банка</span><span>Операцию</span>
+      <span>Проведенные • Нет</span><span>Пометки</span><span>Закрытые • Нет</span><span>Ответственного</span><span>С ошибками заполнения</span><span>Удаленные</span><span>Покупателя</span><span></span></div>
+    <div class="flt__cap">Ранее отбирались</div><div class="flt__cols"><span>Удаленные</span></div></div>`,
+};
+let popEl = null, overView = null, uiNav = false;
+function closePop() { if (popEl) { popEl.remove(); popEl = null; } }
+function openPop(kind, anchor) {
+  closePop();
+  const box = document.createElement('div'); box.innerHTML = POPS[kind](); popEl = box.firstElementChild;
+  stage.appendChild(popEl);
+  const st = stage.getBoundingClientRect(), a = anchor.getBoundingClientRect(), k = frame.scale || 1;
+  let x = (a.left - st.left) / k, y = (a.bottom - st.top) / k + 4;
+  if (kind === 'add') { x -= 8; y -= 4; }
+  if (kind === 'filter' || kind === 'period') x = (a.right - st.left) / k - popEl.offsetWidth;
+  popEl.style.left = Math.max(8, Math.min(x, 1024 - popEl.offsetWidth - 8)) + 'px';
+  popEl.style.top = Math.min(y, 768 - popEl.offsetHeight - 8) + 'px';
+}
+function openCardOverView(id) {      // карточка договора поверх представления (Figma: OVERLAY «ДОГОВОР_NEW»)
+  const pageEl = document.getElementById('page'); overView = pageEl.dataset.view;
+  contractEl.hidden = false; screen.innerHTML = STATES[id](); current = id;
+  screen.querySelectorAll('.contract__body').forEach(attachScroll);
+}
+stage.addEventListener('click', (e) => {
+  if (popEl && !popEl.contains(e.target) && !e.target.closest('[data-pop]')) closePop();
+  if (!document.getElementById('page').dataset.view) return;
+  const p = e.target.closest('[data-pop]');
+  if (p) { e.stopImmediatePropagation(); if (popEl && popEl.dataset.kind === p.dataset.pop) { closePop(); return; } openPop(p.dataset.pop, p); popEl.dataset.kind = p.dataset.pop; return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { e.stopImmediatePropagation(); closePop();
+    if (pick.dataset.pick === 'add-contract') { openCardOverView('тип'); return; }
+    toast(`«${pick.dataset.pick}» — в демо не входит`); return; }
+  const per = e.target.closest('[data-period]');
+  if (per) { e.stopImmediatePropagation(); const b = stage.querySelector('.vw-search b'); b.textContent = per.dataset.period; closePop(); return; }
+  const cut = e.target.closest('[data-cut]');
+  if (cut) { e.stopImmediatePropagation(); stage.querySelector('.mst__cut').textContent = cut.dataset.cut === 'По компании' ? cut.dataset.cut : 'По ' + cut.dataset.cut.toLowerCase().replace('эквайеру', 'эквайеру'); closePop(); return; }
+  const sl = e.target.closest('[data-sumlbl]');
+  if (sl) { e.stopImmediatePropagation(); stage.querySelector('.mst__sumlbl').textContent = sl.dataset.sumlbl === 'Выручки' ? 'Выручка' : 'Ждем от банка'; closePop(); return; }
+  const cnt = e.target.closest('[data-cnt]');
+  if (cnt) { e.stopImmediatePropagation(); const c = cnt.closest('.cnt'), tr = c.querySelector('.cnt__track');
+    c.style.setProperty('--shift', -(tr.scrollWidth - c.clientWidth + 24) + 'px'); c.classList.toggle('is-end'); return; }
+  const co = e.target.closest('[data-co]');
+  if (co) { e.stopImmediatePropagation(); const i = +co.dataset.co; OPEN_CO.has(i) ? OPEN_CO.delete(i) : OPEN_CO.add(i); const v = document.getElementById('page').dataset.view; document.getElementById('page').innerHTML = VIEWS[v](); return; }
+  const cn = e.target.closest('#page [data-conn]');
+  if (cn) { e.stopImmediatePropagation(); const id = cn.dataset.conn;
+    if (MODALS[id]) { overView = document.getElementById('page').dataset.view; modalEl.innerHTML = MODALS[id](); modalEl.hidden = false; }
+    else openCardOverView(id);
+    return; }
+  const cd = e.target.closest('#page [data-card]');
+  if (cd) { e.stopImmediatePropagation(); openCardOverView(cd.dataset.card); return; }
+  if (overView && e.target.closest('.contract [data-go="Первый вход"], #modal [data-go="Первый вход"]')) { e.stopImmediatePropagation(); contractEl.hidden = true; modalEl.hidden = true; modalEl.innerHTML = ''; overView = null; return; }
+}, true);
+
+/* ---------- Рамка ---------- */
+frame = (() => { const p = document.createElement('div');
+  p.innerHTML = '<div class="df-panel__top"></div><div class="df-team"></div>'; return { scale: 1, panel: p }; })();
+
+
+/* Панель сценариев — как в прототипе Figma: набор групп зависит от представления / шага мастера */
+const AX = { v: 'first', kind: 'none', type: 'internet', acc: 'one', variant: 'cur', nv: 'blue', univ: false, conn: 'chips', mtype: null, deals: false, mode: 'view' };
+const VIEW_AX = {
+  'Первый вход': { v: 'first' },
+  'пустое_интернет': { v: 'empty', kind: 'none', type: 'internet' }, 'пустое_QR': { v: 'empty', kind: 'none', type: 'qr' },
+  'пустое_терминал': { v: 'empty', kind: 'none', type: 'terminal' }, 'пустое_поиск': { v: 'empty', kind: 'search', type: 'internet' },
+  'пустое_поиск_QR': { v: 'empty', kind: 'search', type: 'qr' }, 'пустое_поиск_терминал': { v: 'empty', kind: 'search', type: 'terminal' },
+  'типовое_интернет': { v: 'typical', acc: 'one', type: 'internet' }, 'типовое_QR': { v: 'typical', acc: 'one', type: 'qr' },
+  'типовое_терминал': { v: 'typical', acc: 'one', type: 'terminal' }, 'типовое_много': { v: 'typical', acc: 'many' },
+  'макс_текущий': { v: 'max', variant: 'cur', univ: false }, 'макс_универсальный': { v: 'max', variant: 'cur', univ: true },
+  'макс_синие': { v: 'max', variant: 'new', nv: 'blue' }, 'макс_серые': { v: 'max', variant: 'new', nv: 'gray' }, 'макс_иконка': { v: 'max', variant: 'new', nv: 'icon' },
+};
+const MTYPE_OF = id =>
+  /терминал/.test(id) ? 'terminal' : /интернет/.test(id) ? 'internet' : /^кассовая ссылка/.test(id) ? 'cash' : /^сохранение/.test(id) ? 'save'
+  : /облачная касса|Variant24/.test(id) ? 'cloud' : /QR|СБП|карточк/.test(id) ? 'qr' : null;
+function target() {
+  const T3 = (a, b, c) => ({ internet: a, qr: b, terminal: c })[AX.type];
+  if (AX.mode === 'master') return { terminal: 'терминал', internet: 'интернет', qr: 'QRкод', cloud: 'облачная касса',
+    cash: AX.deals ? 'кассовая ссылка_есть договоры' : 'кассовая ссылка', save: AX.deals ? 'сохранение_есть договоры' : 'сохранение' }[AX.mtype];
+  if (AX.v === 'first') return 'Первый вход';
+  if (AX.v === 'empty') return AX.kind === 'search' ? T3('пустое_поиск', 'пустое_поиск_QR', 'пустое_поиск_терминал') : T3('пустое_интернет', 'пустое_QR', 'пустое_терминал');
+  if (AX.v === 'typical') return AX.acc === 'many' ? 'типовое_много' : T3('типовое_интернет', 'типовое_QR', 'типовое_терминал');
+  return AX.variant === 'cur' ? (AX.univ ? 'макс_универсальный' : 'макс_текущий') : ({ blue: 'макс_синие', gray: 'макс_серые', icon: 'макс_иконка' })[AX.nv];
+}
+const pr = (axis, val, title, on, dis) => `<button class="df-radio${on ? ' is-on' : ''}" type="button" role="radio" aria-checked="${!!on}" data-axis="${axis}" data-val="${val}"${dis ? ' disabled' : ''}><span class="df-radio__box"></span><span class="df-radio__text">${title}</span></button>`;
+const pg = (title, items) => `<div class="df-group">${title}</div><div class="df-options">${items.map(([a, v, t, d]) => pr(a, v, t, AX[a] === v, d)).join('')}</div>`;
+const psw = (axis, title) => `<label class="demo-pins switch switch--caption-start"><input class="switch__input" type="checkbox" role="switch" data-axis="${axis}"${AX[axis] ? ' checked' : ''}><span class="switch__button"></span><span class="switch__caption">${title}</span></label>`;
+const TYPE3 = d => [['type', 'internet', 'Интернет', d], ['type', 'qr', 'QR-код СБП', d], ['type', 'terminal', 'Банковский терминал', d]];
+function panelHTML() {
+  if (AX.mode === 'master') return pg('Представление', [['v', 'typical', 'Типовое']]).replace('df-radio"', 'df-radio is-on"')
+    + pg('Тип эквайринга', [['mtype', 'terminal', 'Банковский терминал'], ['mtype', 'internet', 'Интернет'], ['mtype', 'qr', 'QR-код'],
+      ['mtype', 'cash', 'Кассовая ссылка'], ['mtype', 'cloud', 'Облачная касса'], ['mtype', 'save', 'Сохранение способов оплаты']])
+    + (AX.mtype === 'cash' || AX.mtype === 'save' ? pg('Договоры в аккаунте', [['deals', false, 'Нет договоров'], ['deals', true, 'Есть договоры']]) : '');
+  let h = pg('Представление', [['v', 'first', 'Первый вход'], ['v', 'empty', 'Пустое'], ['v', 'typical', 'Типовое'], ['v', 'max', 'Максимальное'],
+    ['v', 'minM', 'Минимальная ширина Master', 1], ['v', 'minD', 'Минимальная ширина Detail', 1]]);
+  if (AX.v === 'empty') h += pg('Вид', [['kind', 'none', 'Нет оплат'], ['kind', 'search', 'Пустой результат фильтра/поиска']]) + pg('Тип эквайринга', TYPE3());
+  if (AX.v === 'typical') h += pg('Аккаунт', [['acc', 'one', '1 НО, 1 договор'], ['acc', 'many', '1 НО, несколько договоров']]) + pg('Тип эквайринга', TYPE3(AX.acc === 'many'));
+  if (AX.v === 'max') {
+    h += pg('Вариант', [['variant', 'cur', 'Текущий'], ['variant', 'new', 'Новый']]);
+    h += AX.variant === 'cur' ? `<div class="df-options">${psw('univ', 'Универсальный виджет')}</div>`
+        + pg('Можно подключить', [['conn', 'chips', 'Чипсы (макет)'], ['conn', 'list', 'Список, как в Saby Hotel'], ['conn', 'plain', 'Список без иконок']])
+      : pg('Вариант', [['nv', 'blue', 'Синие'], ['nv', 'gray', 'Серые с подчеркиванием'], ['nv', 'icon', 'С иконкой и подчеркиванием']]);
+  }
+  return h;
+}
+const scenCard = document.createElement('div');
+scenCard.className = 'df-card df-card--scen'; scenCard.setAttribute('role', 'radiogroup'); scenCard.setAttribute('aria-label', 'Сценарий');
+frame.panel.querySelector('.df-panel__top').append(scenCard);
+const sticker = document.createElement('div'); sticker.className = 'demo-sticker';
+frame.panel.querySelector('.df-team').before(sticker);
+function syncPanel(id) {
+  if (overView && !VIEWS[id] && id !== 'Первый вход') return;   // карточка поверх представления — панель представления
+  if (VIEW_AX[id]) Object.assign(AX, VIEW_AX[id], { mode: 'view' });
+  else {
+    AX.mode = 'master'; AX.mtype = MTYPE_OF(id);
+    if (/^(кассовая ссылка|сохранение)/.test(id)) AX.deals = /есть договоры/.test(id);
+  }
+  scenCard.innerHTML = panelHTML();
+  sticker.innerHTML = AX.mode === 'master'
+    ? '<span class="demo-sticker__st">Устный Ok</span> 19.12.25<div class="demo-sticker__t">Изменения в мастере эквайринга</div>'
+    : '<span class="demo-sticker__st">Согласован</span> 19.12.25<div class="demo-sticker__t">Главная страница Эквайринга</div>';
+}
+scenCard.addEventListener('click', (e) => {
+  const r = e.target.closest('.df-radio'); if (!r || r.disabled) return;
+  const a = r.dataset.axis, v = r.dataset.val === 'true' ? true : r.dataset.val === 'false' ? false : r.dataset.val;
+  if (r.classList.contains('is-on') && !(AX.mode === 'master' && a === 'v')) return;
+  overView = null;
+  if (a === 'v') AX.mode = 'view';
+  AX[a] = v; render(target());
+});
+scenCard.addEventListener('change', (e) => { const a = e.target.dataset.axis; if (!a) return; overView = null; AX[a] = e.target.checked; render(target()); });
+
+/* Переключатель «Точки» вверху панели, как в прототипе */
+const pinsBox = document.createElement('label');
+pinsBox.className = 'demo-pins switch switch--caption-start';
+pinsBox.innerHTML = '<input class="switch__input" type="checkbox" role="switch" checked><span class="switch__button"></span><span class="switch__caption">Точки</span>';
+frame.panel.prepend(pinsBox);
+const syncPins = () => stage.classList.toggle('pins', pinsBox.querySelector('input').checked);
+pinsBox.addEventListener('change', syncPins); syncPins();
+/* ===== Встраивание: банк, вход по адресу, сообщения в демо SabyDocs ===== */
+const EMBQ = new URLSearchParams(location.search);
+let BANK = EMBQ.get('bank') || 'Альфа-Банк';
+const BANK_LOGO = { 'Райффайзен': 'raif.svg', 'Русский Стандарт': 'russt.svg' };
+const logoOf = (n) => '../img/banks/' + (LOGO[n] || BANK_LOGO[n] || 'alfa.svg');
+// Экраны, где в демо эквайринга зашит Альфа-Банк: подставляем выбранный банк
+['по эквайеру_выбор типа', 'интернет_компания', 'QRкод_компания', 'сохранение_выбор компании',
+ 'пустая_СБП', 'заполненная карточка', 'просмотр карточки', 'пустая _интернет', 'интернет_заполненная', 'интернет_просмотр'].forEach((id) => {
+  const f = STATES[id];
+  STATES[id] = () => { const h = f(); return BANK === 'Альфа-Банк' ? h : h.split('Альфа-Банк').join(BANK).split('../img/banks/alfa.svg').join(logoOf(BANK)); };
+});
+const METHOD_OF = (id) => /QR|СБП|карточк/.test(id) ? 'qr' : 'internet';
+const post = (msg) => parent.postMessage(Object.assign({ from: 'contract', bank: BANK, method: METHOD_OF(current) }, msg), '*');
+const SKIP_CO = { 'интернет_компания': 'пустая _интернет', 'QRкод_компания': 'пустая_СБП', 'кассовая ссылка_компании': 'пустая_СБП', 'сохранение_выбор компании': 'пустая_СБП' };
+const _render = render;
+render = function (id) {
+  if (id === 'Первый вход') { post({ type: 'close', state: current }); return; }   // крестик — закрыть компонент
+  if (/^тип/.test(id)) { post({ type: 'back', to: id }); return; }   // «назад» к стартовому экрану — экран SabyDocs
+  if (SKIP_CO[id]) id = SKIP_CO[id];   // из документа подключаем одну компанию — шага «Выберите компанию» нет
+  _render(id);
+};
+// В демо эквайринга ссылки есть только у Альфа-Банка: любой банк ведёт туда же, куда Альфа-Банк. ЮKassa — в мастер заявки SabyDocs.
+stage.addEventListener('click', (e) => {
+  const b = e.target.closest('.bank'); if (!b) return;
+  const name = b.textContent.trim();
+  if (name === 'ЮKassa') { e.stopImmediatePropagation(); post({ type: 'yk', method: current === 'QRкод' ? 'qr' : 'internet' }); return; }
+  if (name === 'Saby' || name === 'Любой банк') return;
+  const alfa = [...screen.querySelectorAll('.bank[data-go]')].find(x => x.textContent.trim() === 'Альфа-Банк');
+  if (!alfa) return;
+  e.stopImmediatePropagation(); BANK = name; open(alfa.dataset.go);
+}, true);
+stage.classList.toggle('pins', EMBQ.get('pins') !== '0');
+pinsBox.querySelector('input').checked = EMBQ.get('pins') !== '0';
+open(decodeURIComponent(location.hash.slice(1)) || 'интернет');
+</script>
+</body>
+</html>

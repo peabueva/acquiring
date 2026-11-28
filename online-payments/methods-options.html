@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Экран «способы оплаты» — варианты верстки</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/tokens.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  body { margin: 0; padding: 28px 36px; font-family: var(--font-font-family-default), sans-serif; color: var(--text-text-color); background: #fff; -webkit-font-smoothing: antialiased; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+  .lead { margin: 0 0 24px; font-size: 14px; line-height: 20px; color: var(--text-label_text-color); max-width: 1240px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 602px); gap: 32px 36px; align-items: start; }
+  .opt__name { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .opt__src { margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--text-label_text-color); min-height: 36px; }
+  .opt__src b { font-weight: 600; color: var(--text-text-color); }
+  .ic { font-style: normal; font-family: var(--icon-font-family-m_icon_font-family), "cbuc-icons24"; font-size: 24px; line-height: 24px; color: var(--icon-secondary_icon-color, #8c97a6); }
+  /* панель как в демо */
+  .panel { width: 602px; height: 768px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--background-unaccented_background-color, #f8f8f8); border-radius: 12px; box-shadow: 0 0 0 1px #eee; overflow: hidden; }
+  .head { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px 8px; }
+  .head__title { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.4px; }
+  .tmb { display: inline-flex; padding: 2px; border-radius: 16px; background: #ececec; font-size: 15px; }
+  .tmb span { padding: 4px 14px; border-radius: 14px; color: #777; }
+  .tmb .on { background: #fff; color: #222; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .body { flex: 1; padding: 0 10px; }
+  .caption { margin: 14px 14px 8px; font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: #8c97a6; }
+  .card { background: #fff; border-radius: 12px; }
+  .muted { color: #8a8a8a; }
+  .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; background: #f1f3f6; color: #6a6f79; font-size: 12px; white-space: nowrap; }
+  .btn { flex: none; height: 32px; padding: 0 16px; border-radius: 16px; background: #ff7033; color: #fff; display: inline-flex; align-items: center; font-size: 15px; }
+  .btn--pale { background: #fff; color: #333; box-shadow: inset 0 0 0 1px #e2e2e2; }
+  .dot { width: 6px; height: 6px; border-radius: 3px; background: #5fc6c4; flex: none; }
+  /* подсказка внизу — как в демо */
+  .hint { display: flex; gap: 16px; align-items: flex-end; padding: 0 24px 20px; }
+  .hint__text { flex: 1; }
+  .hint__title { margin: 0 0 12px; font-size: 17px; line-height: 21px; font-weight: 600; }
+  .hint__desc { margin: 0 0 10px; font-size: 15px; line-height: 18px; }
+  .hint__link { font-size: 14px; color: var(--text-link_text-color, #0c94ff); }
+  .hint img { width: 118px; height: 109px; flex: none; }
+  /* сейчас: меню */
+  .mi { display: flex; gap: 8px; padding: 12px 14px; }
+  .mi__t { font-size: 18px; }
+  .mi__d { font-size: 13px; color: #999; margin-top: 2px; }
+  /* В1: крупные карточки-сценарии */
+  .big { display: flex; gap: 14px; padding: 16px; align-items: flex-start; }
+  .big + .big { margin-top: 8px; }
+  .big__ic { width: 48px; height: 48px; border-radius: 12px; background: #f1f6ff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .big__ic .ic { color: #3e8ef7; }
+  .big__t { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .big__d { font-size: 14px; line-height: 18px; color: #666; margin-bottom: 8px; }
+  .big__for { display: flex; gap: 6px; flex-wrap: wrap; }
+  /* В2: переключатели */
+  .sw { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .sw + .sw { box-shadow: 0 -1px 0 #f2f2f2; }
+  .sw__txt { flex: 1; }
+  .tgl { width: 36px; height: 20px; border-radius: 10px; background: #dcdcdc; position: relative; flex: none; }
+  .tgl::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 8px; background: #fff; }
+  .acq { font-size: 13px; color: #999; }
+  /* В3: вкладки + превью для покупателя */
+  .seg { display: flex; margin: 6px 4px 10px; background: #ececec; border-radius: 10px; padding: 2px; }
+  .seg span { flex: 1; text-align: center; padding: 7px 0; border-radius: 8px; font-size: 15px; color: #777; }
+  .seg .on { background: #fff; color: #222; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .pv { display: flex; gap: 14px; padding: 14px; align-items: center; }
+  .pv + .pv { margin-top: 8px; }
+  .pv__txt { flex: 1; }
+  .pv__mock { width: 132px; height: 92px; flex: none; border-radius: 10px; background: #f6f7f9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: #777; }
+  .mock-btn { width: 104px; height: 22px; border-radius: 11px; background: #222; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .mock-in { width: 104px; height: 14px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #e3e3e3; }
+  .mock-qr { width: 48px; height: 48px; background:
+    conic-gradient(#333 25%, transparent 0 50%, #333 0 75%, transparent 0) 0 0 / 12px 12px; border: 4px solid #fff; outline: 1px solid #e3e3e3; }
+  /* В4: от счета */
+  .doc { display: flex; gap: 12px; padding: 14px; }
+  .doc__mini { width: 190px; flex: none; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #ececec; padding: 12px; box-sizing: border-box; font-size: 11px; color: #777; }
+  .doc__mini b { display: block; font-size: 13px; color: #222; margin-bottom: 6px; }
+  .ln { height: 5px; border-radius: 3px; background: #eee; margin: 5px 0; }
+  .doc__pay { margin-top: 10px; border-radius: 6px; padding: 8px; border: 1px dashed #3e8ef7; color: #3e8ef7; background: #f4f8ff; display: flex; gap: 8px; align-items: center; }
+  .doc__pay .mock-qr { width: 30px; height: 30px; background-size: 8px 8px; border-width: 2px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; }
+  .box { width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #c4c4c4; flex: none; margin-top: 2px; background: #fff; }
+  .box.on { background: #ff7033; box-shadow: none; position: relative; }
+  .box.on::after { content: ''; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+</style>
+</head>
+<body>
+<h1>Экран «способы оплаты» — варианты верстки</h1>
+<p class="lead">Экран «Начните прием оплаты», вкладка «способы оплаты». Содержание то же, что в демо: интернет-платежи и QR-код для физлиц, B2B переводы через СБП для юрлиц и ИП, подсказка про чеки внизу. Меняется только подача. Паттерны взяты из того, как выбор способов оплаты устроен у конкурентов (по моим знаниям об их интерфейсах, свежие скриншоты не снимала).</p>
+<div class="grid" id="g"></div>
+
+<script>
+const IC = { internet: '&#xE6D1;', qr: '&#xE915;', sbp: '<img src="img/sbp.svg" width="24" height="24" alt="" style="display:block">' };
+const M = [
+  ['internet', 'Интернет-платежи', 'Оплата картой на сайте или по ссылке в мессенджерах и соцсетях', ['Ссылка в счете', 'Сайт', 'Мессенджеры'], 'phys'],
+  ['qr', 'QR-код', 'Покупатель сканирует код на странице оплаты и платит в приложении банка', ['QR в счете', 'Страница оплаты'], 'phys'],
+  ['sbp', 'B2B переводы через СБП', 'Покупатель переходит по ссылке или сканирует код и платит в интернет-банке', ['Ссылка в счете', 'QR в счете'], 'jur'],
+];
+const head = `<div class="head"><h1 class="head__title">Начните прием оплаты</h1><div class="tmb"><span class="on">способы оплаты</span><span>эквайеры</span></div></div>`;
+const hint = `<div class="hint"><div class="hint__text"><p class="hint__title">Чеки при оплате от физлиц</p><p class="hint__desc">Для приема оплаты от физлиц нужно регистрировать чеки. Подключите кассу в Saby или облачную кассу от ЮKassa</p><span class="hint__link">Узнать детали</span></div><img src="img/hint-receipt.svg" alt=""></div>`;
+const ic = (k) => `<i class="ic">${IC[k]}</i>`;
+
+const V = [
+  ['Сейчас в демо', 'Меню в стиле Saby: группы «От физлиц» и «Юрлиц и ИП», в строке иконка, название и описание.',
+    `<div class="caption">От физлиц</div><div class="card">${M.filter(m => m[4] === 'phys').map(([k, t, d]) => `<div class="mi">${ic(k)}<div style="flex:1"><div class="mi__t">${t}</div><div class="mi__d">${d}</div></div><span class="dot" style="margin-top:10px"></span></div>`).join('')}</div>
+     <div class="caption">Юрлиц и ИП</div><div class="card">${M.filter(m => m[4] === 'jur').map(([k, t, d]) => `<div class="mi">${ic(k)}<div style="flex:1"><div class="mi__t">${t}</div><div class="mi__d">${d}</div></div><span class="dot" style="margin-top:10px"></span></div>`).join('')}</div>`],
+
+  ['В1. Крупные карточки-сценарии', '<b>Stripe, Shopify Payments</b>: каждый способ — отдельная карточка с иконкой, понятным описанием, где пригодится, и явной кнопкой «Подключить». Подходит, когда способов мало.',
+    `<div class="caption">От физлиц</div>${M.filter(m => m[4] === 'phys').map(([k, t, d, f]) => `<div class="card big"><div class="big__ic">${ic(k)}</div><div style="flex:1"><div class="big__t">${t}</div><div class="big__d">${d}</div><div class="big__for">${f.map(x => `<span class="tag">${x}</span>`).join('')}</div></div><span class="btn">Подключить</span></div>`).join('')}
+     <div class="caption">Юрлиц и ИП</div>${M.filter(m => m[4] === 'jur').map(([k, t, d, f]) => `<div class="card big"><div class="big__ic">${ic(k)}</div><div style="flex:1"><div class="big__t">${t}</div><div class="big__d">${d}</div><div class="big__for">${f.map(x => `<span class="tag">${x}</span>`).join('')}</div></div><span class="btn btn--pale">Подключить</span></div>`).join('')}`],
+
+  ['В2. Список с переключателями', '<b>Stripe (Payment methods), ЮKassa, Tilda</b>: способы — строки с тумблером. Включил — запускается подключение, после — в строке виден эквайер. Сразу понятно, что включено, а что нет; тот же экран работает и для настройки потом.',
+    `<div class="caption">От физлиц</div><div class="card">${M.filter(m => m[4] === 'phys').map(([k, t, d]) => `<div class="sw">${ic(k)}<div class="sw__txt"><div class="mi__t">${t}</div><div class="mi__d">${d}</div></div><span class="tgl"></span></div>`).join('')}</div>
+     <div class="caption">Юрлиц и ИП</div><div class="card">${M.filter(m => m[4] === 'jur').map(([k, t, d]) => `<div class="sw">${ic(k)}<div class="sw__txt"><div class="mi__t">${t}</div><div class="mi__d">${d}</div></div><span class="tgl"></span></div>`).join('')}</div>
+     <p class="acq" style="margin:10px 14px">Включите способ — предложим эквайеров, у которых он есть</p>`],
+
+  ['В3. Вкладки «Физлицам / Юрлицам» и превью', '<b>Shopify, Ecwid</b>: сначала выбор, кто платит, потом способы с картинкой — как это увидит покупатель. Меньше текста, сразу понятна разница между ссылкой и QR.',
+    `<div class="seg"><span class="on">Физлицам</span><span>Юрлицам и ИП</span></div>
+     <div class="card pv"><div class="pv__txt"><div class="big__t">Интернет-платежи</div><div class="big__d">Покупатель открывает ссылку из счета или с сайта и платит картой</div><span class="btn">Подключить</span></div><div class="pv__mock"><div class="mock-in"></div><div class="mock-in"></div><div class="mock-btn">Оплатить картой</div></div></div>
+     <div class="card pv"><div class="pv__txt"><div class="big__t">QR-код</div><div class="big__d">Покупатель сканирует код и платит в приложении банка</div><span class="btn">Подключить</span></div><div class="pv__mock"><div class="mock-qr"></div>Наведите камеру</div></div>`],
+
+  ['В4. От документа: что появится в счете', '<b>Контур.Эльба, МойСклад, Битрикс24</b> (оплата по счету): рядом с выбором способов — мини-превью счета с блоком оплаты. Связывает настройку с документом, из которого ее открыли.',
+    `<div class="card doc"><div class="doc__mini"><b>Счет № 45923480948</b>Альбион-2002, ООО<div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:85%"></div><div style="text-align:right;color:#222;margin-top:6px">1 200,00 ₽</div><div class="doc__pay"><div class="mock-qr"></div>Оплатить онлайн</div></div>
+       <div style="flex:1"><div class="big__t" style="font-size:16px">Как клиент сможет оплатить счет</div>
+         <div class="chk"><span class="box on"></span><div><div style="font-size:15px">Картой по ссылке</div><div class="mi__d">Интернет-платежи, для физлиц</div></div></div>
+         <div class="chk"><span class="box on"></span><div><div style="font-size:15px">По QR-коду</div><div class="mi__d">Через приложение банка, для физлиц</div></div></div>
+         <div class="chk"><span class="box"></span><div><div style="font-size:15px">B2B переводом через СБП</div><div class="mi__d">Для юрлиц и ИП</div></div></div>
+         <div style="margin-top:10px"><span class="btn">Подключить</span></div></div></div>`],
+];
+document.getElementById('g').innerHTML = V.map(([n, src, html]) => `<div><p class="opt__name">${n}</p><p class="opt__src">${src}</p><div class="panel">${head}<div class="body">${html}</div>${hint}</div></div>`).join('');
+</script>
+</body>
+</html>
