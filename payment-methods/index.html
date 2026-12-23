@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/tokens.css">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/demo-frame/demo-frame.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/tumbler/tumbler.css">
 <style>
   /* Размеры и цвета — из прототипа Axure; где есть токен ui-kit, стоит токен */
   html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -80,7 +81,7 @@
   .kid { position: relative; height: 31px; padding-left: var(--pad, 48px); display: flex; align-items: center; white-space: nowrap; }
   .kid .ic, .kid .ic24 { position: absolute; left: 24px; color: #9ea8b2; }
   .kid .ic24 { font-size: 16px; line-height: 16px; }
-  .kid__logo { position: absolute; left: 24px; width: 16px; height: 16px; border-radius: 4px; }
+  .kid__logo { position: absolute; left: 24px; width: 16px; height: 16px; object-fit: contain; }
   .is-del .kid__logo { opacity: .5; }
   .kid .bank { position: absolute; left: var(--bank, 319px); font-size: 14px; color: #8991a9; }
   .kids--flat .kid { margin-left: -23px; --bank: 339px; } /* «Наличные» в прототипе — без отступа */
@@ -103,27 +104,34 @@
   .on .meth--one .kid > .ic, .on .meth--one .kid > .ic24 { display: none; }
   .on .kidw > .row { padding: 0 8px; margin-left: -24px; width: calc(100% + 24px); border-radius: 6px; }
   .on .kidw:hover > .row, .on .kidw:focus-within > .row { background: #f0f3f9; }
-  /* Один белый блок с заголовком внутри — как в разделах «Смены и чек», «Чаевые» прототипа */
-  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; box-sizing: border-box; padding: 10px 12px 12px; border-radius: 8px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.03), 0 0 8px rgba(0,0,0,.03); }
+  /* Плитки способов с заголовком */
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; box-sizing: border-box; padding: 10px 12px 12px; border-radius: 8px; }   /* прямо на фоне страницы */
+  .tile:hover { background: #fff; }
   .tile { box-sizing: border-box; border-radius: 8px; background: none; }
   .tiles__start { grid-column: 1 / -1; margin: 0; padding: 4px 12px; font-size: 16px; line-height: 24px; font-weight: 600; color: #000; }
   .tiles__lead { margin: 0; font-size: 14px; line-height: 18px; color: #999; }
   .tile { cursor: pointer; border: 0; margin: 0; text-align: left; color: inherit; padding: 10px 12px; display: flex; flex-direction: column; }
-  .tile:hover { background: #f2f6fc; }
   .tile__head { display: flex; align-items: center; gap: 8px; height: 24px; font-size: 16px; color: #000; }
   .tile .ic { width: 16px; color: #656c87; }
   .tile__desc { margin: 6px 0 0 24px; /* под названием: иконка 16 + зазор 8 */ font-size: 14px; line-height: 17px; color: #8991a9; }
-  /* «Можно подключить» под подключенными: отдельный белый блок, спокойнее верхнего */
-  .tiles.tiles--off { margin-top: 12px; padding: 12px; gap: 0 8px; background: none; box-shadow: none; }   /* прямо на фоне страницы: акцент остается на подключенных */
-  .tiles--off .tile:hover { background: #fff; }
-  .tiles.tiles--back { background: #eff0f3; }   /* переключатель «Подложка» на панели справа */
+  /* «Можно подключить» под подключенными: спокойнее верхнего блока */
+  .tiles.tiles--off { margin-top: 12px; padding: 12px; gap: 0 8px; }   /* акцент остается на подключенных */
+  .tiles.tiles--back { background: #eff1f5; }   /* переключатель «Подложка» на панели справа */
   .tiles--back .tile:hover { background: #e4e6eb; }
-  .tiles--off .tiles__start { margin-bottom: 6px; padding: 0 12px; font-size: 15px; font-weight: 400; color: #727a94; }
+  .tiles--off .tiles__start { margin-bottom: 8px; padding: 0 12px; font-size: 15px; }
   .tiles--off .tile { padding: 8px 12px; }
   .tiles--off .tiles__start + .tile:last-child { grid-column: 1 / -1; }   /* одна плитка — на всю ширину */
   .tiles--off .tile__head { font-size: 15px; }
   .tiles--off .tile .ic { color: #8991a9; }
   .tiles--off .tile__desc { margin-top: 4px; line-height: 18px; color: #727a94; }
+  /* Общий раздел: «Способы расчета» карточкой и переключатель категорий в «Можно подключить» */
+  .on + .on, .src + .on { margin-top: 12px; }
+  .src { padding: 12px 24px; border-radius: 8px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.03), 0 0 8px rgba(0,0,0,.03); }   /* верхняя часть из прототипа: строки и отступы его */
+  .on__h { margin: 0; padding: 0 12px; height: 31px; font-size: 15px; line-height: 31px; font-weight: 600; color: #000; }
+  .on .calc { height: 31px; padding: 0 12px; font-size: 15px; }
+  .tiles__bar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .tiles--off .tiles__bar .tiles__start { margin: 0; }
+  .tiles__bar + .tile:last-child { grid-column: 1 / -1; }
   .row--plain { padding-left: 24px; height: 35px; }
   .dolyami { flex: none; width: 16px; height: 16px; }
   /* глиф e9aa смотрит вниз: свернутое — вправо */
@@ -249,16 +257,16 @@ const NAV = [
   { t: 'Бронь', arr: 'right' }, { t: 'Доставка', arr: 'down', sw: 1 }, { t: 'Режим работы', sub: 1 }, { t: 'Районы обслуживания', sub: 1 }, { t: 'Виджет', sub: 1 },
   { t: 'Печатные формы', arr: 'right' }, { t: 'Подсказки при прода...', sw: 1 }, { t: 'Уведомления клиентам', sw: 1 }, { t: 'Чаевые', sw: 1 },
 ];
-/* Вложенные строки: [название, банк или точка, отступ 1/2, иконка]; иконка — код в шрифте или файл цветного логотипа из ../img/services/ */
+/* Вложенные строки: [название, банк или точка, отступ 1/2, иконка]; иконка — код в шрифте или файл серой иконки прототипа из ../img/services/ */
 const BANKS = [['Компания Тензор', 'ПСБ', 1], ['Мили', 'Сбербанк', 1], ['г. Ярославль, ул. Угличская, 4...', 'Сбербанк', 2], ['Ресторан Мили', 'Райффайзен', 2], ['Столовая', 'ВТБ', 2]];
 /* Способы. g — группа во варианте «По группам»: online / till / other */
 const METHODS = {
   cash: { g: 'till', ic: 'e641', t: 'Наличные', w: 'Ресторан Мили, Столовая (3)',
     kids: [['Наличные', 'Ресторан Мили, Столовая', 1, 'e641'], ['Нефискальные', 'Компания Тензор', 1, 'eab6'], ['Питание детей', 'Столовая', 1, 'eb6b']] },
   term: { g: 'till', ic: 'e71b', t: 'Банковский терминал', w: 'Компания Тензор, Мили&nbsp; (5)', kids: BANKS },
-  book: { g: 'online', ic: 'e75f', t: 'Агрегаторы бронирования', w: 'База отдыха', kids: [['Яндекс.Путешествия', 'База отдыха', 1, 'yandex-travel.png']] },
+  book: { g: 'online', ic: 'e75f', t: 'Агрегаторы бронирования', w: 'База отдыха', kids: [['Яндекс.Путешествия', 'База отдыха', 1, 'e6d1']] },
   deliv: { g: 'online', ic: 'eb73', t: 'Агрегаторы доставки', w: 'Мили, Аксиома',
-    kids: [['Яндекс.Еда', 'Мили', 1, 'yandex-eda.png'], ['Delivery Club', 'Аксиома', 1, 'delivery.png'], ['Chibbis', 'Аксиома', 1, 'chibbis.png'], ['EdaSakhalin.ru', 'Аксиома', 1, 'edasakhalin.png'], ['Купер', 'Аксиома', 1, 'kuper.svg']] },
+    kids: [['Яндекс.Еда', 'Мили', 1, 'eb5d'], ['Delivery Club', 'Аксиома', 1, 'eb58'], ['Chibbis', 'Аксиома', 1, 'chibbis-gray.png'], ['EdaSakhalin.ru', 'Аксиома', 1, 'edasakhalin-gray.png'], ['Купер', 'Аксиома', 1, 'kuper-gray.png']] },
   qrt: { g: 'till', ic: 'e915', t: 'QR-код на кассе', w: 'Мили, Инори', kids: [['Мили', 'Райффайзен', 1], ['Инори', 'Сбербанк', 1]] },   // только в «По трем группам»
   qr: { g: 'online', ic: 'e915', t: 'Оплата по QR-коду', w: 'Мили, Инори', kids: [['Мили', 'Райффайзен', 1], ['Инори', 'Сбербанк', 1]] },
   credit: { g: 'till', ic: 'ebad', t: 'Банковский кредит', w: 'Компания Тензор, Мили&nbsp; (5)', kids: BANKS },
@@ -276,7 +284,7 @@ const METHODS = {
 const VIEWS = {
   first: { t: 'Первый вход', cash: { w: 'Аксиома, Инори', plain: 1, kids: [['Наличные', 'Аксиома, Инори', 1, 'e641']] }, list: [] },
   typical: { t: 'Типовое', list: ['term', 'qr'], over: { term: { t: 'Банковская карта', w: 'Компания Тензор, Мили&nbsp; (3)', kids: BANKS.slice(0, 2).concat(BANKS.slice(3, 4)) }, net: { kids: [['Компания Тензор', 'Альфа-Банк', 1], ['Мили', 'Райффайзенбанк', 1]] } }, extra: ['net'], skip: ['term'] },   // extra — есть только в «По трем группам», skip — только в «Как в прототипе»
-  max: { t: 'Максимальное', list: ['term', 'book', 'deliv', 'qr', 'credit', 'cert', 'net', 'acc', 'custom', 'dolyami'], free: 1, extra: ['nofisc', 'salary', 'qrt'], skip: ['credit'] },
+  max: { t: 'Максимальное', list: ['term', 'book', 'deliv', 'qr', 'credit', 'cert', 'net', 'acc', 'custom', 'dolyami'], free: 1, extra: ['nofisc', 'salary', 'qrt'], skip: ['credit'], src: 1 },   // src — в общем разделе верхняя часть как в прототипе
 };
 /* Плитки пустой группы: [способ, иконка, название, описание, шаг в «ДОГОВОРЕ»]; без шага — карточка способа, calc:N — флажок из «Способов расчета» */
 const TILES_HEAD = { till: 'Начните принимать платежи', online: 'Начните принимать платежи', other: 'Настройте особые условия расчетов' };
@@ -311,7 +319,7 @@ const GROUPS = [['till', 'Оплата на кассе', 'На кассе'], ['o
 const CALC = ['Полный расчет', 'Кредит', 'Аванс / Предоплата'];
 
 /* ---------- Состояние ---------- */
-const S = { view: 'first', menu: 'groups', group: 'online', back: 'on', navOpen: true, edited: {}, added: {}, deleted: {}, filter: 'act', open: new Set(), closed: new Set(), calc: [true, false, false] };
+const S = { view: 'first', menu: 'groups', group: null, back: 'off', cat: 'till', navOpen: true, edited: {}, added: {}, deleted: {}, filter: 'act', open: new Set(), closed: new Set(), calc: [true, false, false] };
 
 /* ---------- Верстка ---------- */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -323,15 +331,17 @@ const ic = (code, cls = '') => `<i class="ic ${cls}" aria-hidden="true">${glyph(
 const DOLYAMI = '<svg class="dolyami" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 3h2v13H1zM5 2h2v13H5zM9 1h2v13H9zM13 0h2v13h-2z"/></svg>';
 const where = (w) => `${ic('e9aa', 'arr')}<span class="where">${w}</span>`;
 
-/* Открыта одна группа (вариант «По трем группам»), не «Удаленные» */
-const inSplit = () => S.menu === 'groups' && !!S.group && !isDel();
+/* Новый вид (вариант «По трем группам»: группа или общий раздел), не «Удаленные» */
+const inSplit = () => S.menu === 'groups' && !isDel();
+/* Общий раздел «Максимального»: верхняя часть и состав способов — как в прототипе */
+const asSrc = () => S.menu === 'groups' && !S.group && !!VIEWS[S.view].src;
 const keyOf = (id, i) => `${S.view}|${id}|${i}`;
 const isDel = () => S.filter === 'del';
 /* Способ в текущем представлении: строки прототипа + подключенные из плиток, без учета правок */
 function raw(id) {
   const v = VIEWS[S.view], m = { id, ...METHODS[id], ...(v.over && v.over[id]), ...(id === 'cash' && v.cash) };
   const inView = id === 'cash' || v.list.includes(id) || (v.extra || []).includes(id) || (id === 'free' && v.free);
-  if (inSplit()) { delete m.plain; m.ic = m.ic || 'ea35'; }   // в блоке «Подключено» все строки раскрываются и со значком
+  if (S.menu === 'groups') { delete m.plain; m.ic = m.ic || 'ea35'; }   // в блоке «Подключено» все строки раскрываются и со значком
   if (m.kids) m.kids = [...(inView ? m.kids : []), ...(S.added[id] || [])];
   return m;
 }
@@ -339,8 +349,9 @@ function raw(id) {
 function method(id) {
   const m = raw(id); if (!m.kids) return m;
   m.kids = m.kids.map((k, i) => S.edited[keyOf(id, i)] ? [...S.edited[keyOf(id, i)], ...k.slice(2)] : k);
-  const skip = S.menu === 'groups' && (VIEWS[S.view].skip || []).includes(id) ? m.kids.length - (S.added[id] || []).length : 0;
-  const moved = id === 'cash' && S.menu === 'groups' && (VIEWS[S.view].extra || []).includes('nofisc');   // «Нефискальные» — отдельный способ в «Особых условиях»
+  const split = S.menu === 'groups' && !asSrc();
+  const skip = split && (VIEWS[S.view].skip || []).includes(id) ? m.kids.length - (S.added[id] || []).length : 0;
+  const moved = id === 'cash' && split && (VIEWS[S.view].extra || []).includes('nofisc');   // «Нефискальные» — отдельный способ в «Особых условиях»
   m.rows = m.kids.map((k, i) => [k, i]).filter(([, i]) => !!S.deleted[keyOf(id, i)] === isDel() && !(moved && i === 1) && i >= skip);
   if (moved || skip || S.added[id] || m.kids.some((_, i) => S.edited[keyOf(id, i)] || S.deleted[keyOf(id, i)])) {   // сводка по оставшимся строкам
     const names = namesOf(id, m.rows.map(([k]) => k));
@@ -354,7 +365,7 @@ const namesOf = (id, kids) => [...new Set(kids.flatMap((k) => (['term', 'credit'
 const shown = (id) => { const m = method(id); return !m.kids || m.plain ? !isDel() : m.rows.length > 0; };
 const act = (name, id, i, code, title, cls = '') => `<button type="button" class="${cls}" data-${name}="${id}:${i}" title="${title}" aria-label="${title}">${ic(code)}</button>`;
 function kidRow(id, [t, bank, lvl, icon, size], i) {
-  if (inSplit() && t === METHODS[id].t && method(id).rows.length === 1) { t = bank; bank = ''; }   // одна строка с названием способа: вместо повтора — компании
+  if (inSplit() && !asSrc() && t === METHODS[id].t && method(id).rows.length === 1) { t = bank; bank = ''; }   // одна строка с названием способа: вместо повтора — компании
   return `<div class="kidw"><button type="button" class="kid${lvl === 2 ? ' kid--2' : ''}${icon ? '' : ' is-bare'}" data-kid="${id}:${i}">${
     /\.(png|svg)$/.test(icon) ? `<img class="kid__logo" src="../img/services/${icon}" alt="">` : icon ? `<i class="${size ? 'ic24' : 'ic'}" aria-hidden="true">&#x${icon};</i>` : ''}${esc(t)}<span class="bank">${esc(bank)}</span></button><span class="kid__act">${
     isDel() ? act('restore', id, i, 'e629', 'Восстановить') : (START[id] ? act('pick', id, i, 'eab4', 'Выбрать договор') : '') + act('del', id, i, 'e65c', 'Удалить', 'kid__x')}</span></div>`;
@@ -392,9 +403,9 @@ const tile = ([id, icon, t, desc, step]) => `<button type="button" class="tile" 
 const calcRow = ([, icon, t, , step]) => `<div class="kidw"><div class="row">${ic(icon)}<span>${t}</span></div><span class="kid__act"><button type="button" class="kid__x" data-calc="${calcOf(step)}" title="Выключить" aria-label="Выключить: ${t}">${ic('e65c')}</button></span></div>`;
 /* Подключенный способ в группе: всегда раскрыт, «+» — еще один договор, точка или вид оплаты */
 const methRow = (g) => (id) => { const m = method(id), t = TILES[g].find((x) => x[0] === id);
-  const one = m.rows.length === 1 && /^e\w{3}$/.test(m.rows[0][0][3] || '');   // одна строка со значком из шрифта: значок не показываем, он повторяет способ
+  const one = m.rows.length === 1 && !['book', 'deliv'].includes(id) && /^e\w{3}$/.test(m.rows[0][0][3] || '');   // одна строка со значком из шрифта: значок не показываем, он повторяет способ (у агрегаторов это значок сервиса — остается)
   return `<div class="meth${one ? ' meth--one' : ''}"><div class="row is-open">${ic(m.ic)}<span role="heading" aria-level="2">${m.t}</span><button type="button" class="add" data-connect="${id}" data-step="${(t && t[4]) || ''}" title="Добавить" aria-label="Добавить: ${m.t}">${ic('eadd')}</button></div>${kidsHTML(id)}</div>`; };
-/* Группа: ничего не подключено — один белый блок с плитками; иначе подключенные строками, у каждого «+», и «Можно подключить» вторым белым блоком */
+/* Группа: ничего не подключено — плитки прямо на фоне; иначе подключенные строками, у каждого «+», и «Можно подключить» вторым белым блоком */
 function groupHTML(g) {
   const pos = (id) => TILES[g].findIndex((t) => t[0] === id);
   const on = idsNow().filter((id) => inGroup(id, g)).sort((a, b) => pos(a) - pos(b)).map(methRow(g)).join('') + TILES[g].filter((t) => calcOf(t[4]) && tileOn(t[0], t[4])).map(calcRow).join('');
@@ -402,27 +413,45 @@ function groupHTML(g) {
   if (!on) return `<div class="tiles"><h2 class="tiles__start">${TILES_HEAD[g]}</h2>${off}</div>`;
   return `<section class="on">${on}</section>${off ? `<section class="tiles tiles--off${S.back === 'on' ? ' tiles--back' : ''}"><h2 class="tiles__start">Можно подключить</h2>${off}</section>` : ''}`;
 }
+/* Общий раздел: все подключенные одной карточкой, «Способы расчета» и «Можно подключить» с переключателем категорий.
+   Предоплаты и отгрузки в кредит среди плиток нет: здесь они включаются флажками */
+function allHTML(calc) {
+  const pos = (id) => { const g = METHODS[id].g; return GROUPS.findIndex((x) => x[0] === g) * 100 + TILES[g].findIndex((t) => t[0] === id); };
+  const on = idsNow().sort((a, b) => pos(a) - pos(b)).map((id) => methRow(METHODS[id].g)(id)).join(''), src = asSrc() && idsNow().length;
+  const free = GROUPS.map(([g, t, short]) => [g, (short || t).replace(' расчетов', ''), TILES[g].filter((x) => !calcOf(x[4]) && !tileOn(x[0], x[4]))]).filter((x) => x[2].length);
+  const cur = free.find(([g]) => g === S.cat) || free[0];   // в категории все подключено — ее вкладки нет
+  const seg = free.length > 1 ? `<div class="tumbler" role="radiogroup" aria-label="Категории способов оплаты">${free.map(([g, t]) => `<button type="button" class="tumbler__item${g === cur[0] ? ' is-selected' : ''}" role="radio" aria-checked="${g === cur[0]}" data-cat="${g}"><span class="tumbler__caption">${t}</span></button>`).join('')}</div>` : '';
+  return (src ? `<section class="src">${srcHTML()}</section>` : on ? `<section class="on">${on}</section>` : '') + `<section class="on"><h2 class="on__h">Способы расчета</h2>${calc}</section>`
+    + (cur ? `<section class="tiles tiles--off${S.back === 'on' ? ' tiles--back' : ''}"><div class="tiles__bar"><h2 class="tiles__start">Можно подключить</h2>${seg}</div>${cur[2].map(tile).join('')}</section>` : '');
+}
+/* Список как в прототипе: «Способы оплаты +», «Наличные», «Безналичные», «Без оплаты»; подключенное из плиток — в конце безналичных */
+function srcHTML() {
+  const v = VIEWS[S.view], list = [...v.list, ...(S.menu === 'groups' ? Object.keys(S.added).filter((id) => !v.list.includes(id) && !['cash', 'free'].includes(id)) : [])];
+  return head('Способы оплаты') + row('cash', 'row--cash', 1)
+    + (list.some(shown) ? groupRow('cashless', 'Безналичные') + (S.closed.has('cashless') ? '' : list.map((id) => row(id)).join('')) : '')
+    + (v.free ? row('free', 'row--plain', 1) : '');
+}
 /* Способы текущего представления и подключенные из плиток */
 const idsNow = () => { const v = VIEWS[S.view]; return [...new Set(['cash', ...(v.extra || []), ...v.list, ...Object.keys(S.added), ...(v.free ? ['free'] : [])])].filter((id) => id !== 'dolyami' && shown(id)); };   // «Долями» пока убраны из групп
 const inGroup = (id, g) => METHODS[id].g === g;
 
 function cardHTML() {
   const v = VIEWS[S.view];
-  const calc = `<h2 class="h h--calc">Способы расчета</h2>${CALC.map((t, i) =>
-    `<button type="button" class="calc" role="checkbox" aria-checked="${S.calc[i]}" data-calc="${i}"><span class="chk${S.calc[i] ? ' is-on' : ''}"></span>${t}</button>`).join('')}`;
+  const checks = CALC.map((t, i) =>
+    `<button type="button" class="calc" role="checkbox" aria-checked="${S.calc[i]}" data-calc="${i}"><span class="chk${S.calc[i] ? ' is-on' : ''}"></span>${t}</button>`).join('');
+  const calc = `<h2 class="h h--calc">Способы расчета</h2>${checks}`;
   const promo = S.view === 'first' && !S.group ? '<div class="promo"><div class="promo__t">Добавьте оплату</div><div class="promo__l">Наличные</div><div class="promo__l">Безналичные</div><div class="promo__l">Без оплаты (списание)</div></div>' : '';
   const none = '<p class="tiles__lead">Удаленных способов нет</p>', bottom = isDel() ? '' : calc + promo;
   if (S.menu === 'proto') {
     if (isDel() && !['cash', ...v.list, 'free'].some(shown)) return head('Способы оплаты') + none;
-    return head('Способы оплаты') + row('cash', 'row--cash', 1)
-      + (v.list.some(shown) ? groupRow('cashless', 'Безналичные') + (S.closed.has('cashless') ? '' : v.list.map((id) => row(id)).join('')) : '')
-      + (v.free ? row('free', 'row--plain', 1) : '') + bottom;
+    return srcHTML() + bottom;
   }
+  if (inSplit()) return S.group ? groupHTML(S.group) : allHTML(checks);
   const ids = idsNow();
   const of = (g) => ids.filter((id) => METHODS[id].g === g);
   if (S.group) {
     const list = ids.filter((id) => inGroup(id, S.group));
-    return inSplit() ? groupHTML(S.group) : head(GROUPS.find(([g]) => g === S.group)[1]) + (list.map((id) => row(id)).join('') || none);
+    return head(GROUPS.find(([g]) => g === S.group)[1]) + (list.map((id) => row(id)).join('') || none);
   }
   return head('Способы оплаты') + (ids.length ? '' : none) + GROUPS.map(([g]) => of(g).map((id) => row(id)).join('')).join('') + bottom;
 }
@@ -559,6 +588,7 @@ stage.addEventListener('click', (e) => {
   if (d.row) flip(isDel() ? S.closed : S.open, d.row);
   else if (d.fold) flip(S.closed, d.fold);
   else if ('navfold' in d) S.navOpen = !S.navOpen;
+  else if (d.cat) S.cat = d.cat;
   else if ('group' in d) { S.group = d.group || null; $('.card').scrollTop = 0; }
   else if (d.calc === '0') { ask({ red: 1, text: 'Нельзя отменить полный расчет' }); return; }   // полный расчет снять нельзя
   else if (d.calc) S.calc[d.calc] = !S.calc[d.calc];
@@ -573,6 +603,7 @@ const frame = DemoFrame.mount({
   devices: [{ id: 'laptop', icon: 'laptop', label: 'Ноутбук', size: '1024х768', name: 'ноутбук' }],
   links: [
     { title: 'Прототип Axure', href: 'https://axure.tensor.ru/saby_business/f_способы_оплаты.html' },
+    { title: 'Настройки продаж', href: 'https://axure.tensor.ru/ret.saby/продажи.html' },
     { title: 'Демо «Онлайн-оплата в SabyDocs»', href: '../online-payments/' },
   ],
   team: [{ label: 'Design:', name: '--' }, { label: 'Develop:', name: '--' }],
@@ -593,13 +624,13 @@ scen.addEventListener('click', (e) => {
   S[b.dataset.axis] = b.dataset.val;
   if (b.dataset.axis === 'back') { panel(); render(); return; }   // только вид: подключенное и открытая группа не сбрасываются
   if (b.dataset.axis === 'menu') S.group = null;
-  closeCards(); S.added = {}; S.edited = {}; S.deleted = {}; S.filter = 'act'; Cards.load([]); S.open.clear(); S.closed.clear(); S.calc = [true, false, false]; $('.modal').hidden = true; $('.card').scrollTop = 0; base = snap();
+  closeCards(); S.added = {}; S.edited = {}; S.deleted = {}; S.filter = 'act'; Cards.load([]); S.open.clear(); S.closed.clear(); S.calc = [true, false, false]; S.cat = 'till'; $('.modal').hidden = true; $('.card').scrollTop = 0; base = snap();
   panel(); render();
 });
 frame.panel.querySelector('.df-panel__top').append(scen);
 panel(); render();
 const sticker = document.createElement('div'); sticker.className = 'demo-sticker';
-sticker.innerHTML = '<span class="demo-sticker__st">Демо не согласовано</span><div class="demo-sticker__t">Настройки способов оплаты, v0.58</div>';
+sticker.innerHTML = '<span class="demo-sticker__st">Демо не согласовано</span><div class="demo-sticker__t">Настройки способов оплаты, v0.71</div>';
 frame.panel.querySelector('.df-team').before(sticker);
 </script>
 </body>

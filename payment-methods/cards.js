@@ -35,7 +35,8 @@ const Cards = (() => {
   /* Цветные логотипы банков */
   const LOGO = { 'ПСБ': 'psb.svg', 'Сбербанк': 'sber.svg', 'Райффайзен': 'raif.svg', 'ВТБ': 'vtb.png', 'Альфа-Банк': 'alfa.svg' };
   const logo = (name) => (LOGO[name] ? `<img class="cb__logo" src="../img/banks/${LOGO[name]}" alt="">` : '');
-  const service = (file) => (/\.(png|svg)$/.test(file) ? `<img class="cb__logo" src="../img/services/${file}" alt="">` : '');
+  const SERVICE = { 'Яндекс.Путешествия': 'yandex-travel.png', 'Яндекс.Еда': 'yandex-eda.png', 'Delivery Club': 'delivery.png', 'Chibbis': 'chibbis.png', 'EdaSakhalin.ru': 'edasakhalin.png', 'Купер': 'kuper.svg' };
+  const service = (name) => (SERVICE[name] ? `<img class="cb__logo" src="../img/services/${SERVICE[name]}" alt="">` : '');
   const CLOSE = 'Документы по закрытию смены';
 
   /* sync: название и точки карточки — это строка списка; kid = [название, банк или точки, уровень, иконка] */
@@ -86,7 +87,7 @@ const Cards = (() => {
     const title = K.bank
       ? `<div class="cb__title">${logo(cur.kid[1])}<b>${esc(cur.kid[1])}</b>${inp('note', d.note, 'cf--note', 'Примечание', 'Примечание')}</div>
          <div class="cl__r cb__num"><span class="lbl">Договор №</span>${inp('num', d.num, 'cf--num', 'Номер договора')}<span class="lbl">от</span>${inp('date', d.date, 'cf--date', 'Дата договора')}</div>`
-      : `<div class="cb__title">${service(cur.kid[3])}${inp('title', d.title, 'cf--title', 'Название')}</div>`;
+      : `<div class="cb__title">${service(cur.kid[0])}${inp('title', d.title, 'cf--title', 'Название')}</div>`;
     const inTitle = !K.legal && !K.bank && !K.fee && !K.pick;   // в прототипе поля идут в одном блоке с названием
     out.push(block(title + legal + (inTitle ? K.set.map(field).join('') : '')
       + (K.limit ? `<div class="cl"><div class="cl__r"><span class="lbl">Лимит на сотрудника</span>${inp('limit', d.limit, 'cf--num', 'Лимит на сотрудника, рублей в месяц')}<span>₽ в месяц</span></div></div>` : '')));
