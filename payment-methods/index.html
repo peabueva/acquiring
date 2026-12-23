@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройки способов оплаты — демо</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/tokens.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/demo-frame/demo-frame.css">
+<style>
+  /* Размеры и цвета — из прототипа Axure; где есть токен ui-kit, стоит токен */
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--background-default_background-color, #fff); font-family: var(--font-font-family-default, Inter), sans-serif; }
+  .stage { position: absolute; left: 0; top: 0; width: 1024px; height: 768px; overflow: hidden; background: var(--background-unaccented_background-color, #f8f8f8); color: #000;
+    font-size: 15px; letter-spacing: -.2115px; box-shadow: 0 0 0 1px var(--border-pale_border-color, #e5e5e5); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  .ic { font: normal 16px/16px "cbuc-icons"; flex: none; }
+  .globe { display: block; width: 1em; height: 1em; }
+  .ic24 { font: normal 24px/24px "cbuc-icons24"; }
+
+  /* Аккордеон Saby, свернутый */
+  .acc { position: absolute; left: 0; top: 0; width: 56px; height: 768px; background: #e9e9e9; color: #6b6b6b; }
+  .acc__logo { position: absolute; left: 12px; top: 7px; width: 32px; height: 32px; border-radius: 16px; background: #fff; color: #0085f2; font: 22px/32px "Accordion-Font"; text-align: center; }
+  .acc__burger { position: absolute; left: 0; width: 56px; top: 50px; font: 17px/18px "Accordion-Font"; text-align: center; color: #999; }
+  .acc__it { position: absolute; left: 0; width: 56px; height: 46px; text-align: center; font-size: 11px; line-height: 12px; letter-spacing: -.1px; white-space: nowrap; }
+  .acc__it i { display: block; font: normal 26px/30px "Accordion-Font"; }
+  .acc__it.is-on { color: #333; }
+  .acc__it.is-on::before { content: ""; position: absolute; left: 3px; right: 3px; top: -3px; bottom: -3px; z-index: -1; border-radius: 8px; background: #f8f8f8; }
+  .acc__it.is-on::after { content: ""; position: absolute; left: 0; top: 4px; width: 3px; height: 34px; background: #2f80ed; border-radius: 0 2px 2px 0; }
+  .acc { isolation: isolate; }
+
+  /* Шапка раздела */
+  .back { position: absolute; left: 60px; top: 14px; width: 9px; height: 9px; margin: 3px 0 0 4px; border: solid #f6733c; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+  .title { position: absolute; left: 76px; top: 6px; margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; }
+  .apply { all: unset; cursor: pointer; position: absolute; left: 856px; top: 10px; width: 116px; height: 24px; box-sizing: border-box; border: 1px solid #b9dcb9; border-radius: 12px; background: #fff;
+    padding-left: 11px; font-size: 14px; line-height: 22px; color: #333; }
+  .apply .ic { position: absolute; right: -1px; top: -1px; width: 24px; height: 24px; border-radius: 12px; background: #3fa142; color: #fff; line-height: 24px; text-align: center; }
+  .filter { all: unset; position: absolute; right: 52px; top: 45px; height: 26px; padding: 0 9px; border-radius: 12px; background: #ebf4ff; font-size: 14px; line-height: 26px; cursor: pointer; }
+  .filter--del { padding-right: 24px; }
+  .filter__x { all: unset; position: absolute; right: 54px; top: 48px; width: 20px; height: 20px; color: #9ea8b2; font-size: 18px; line-height: 20px; text-align: center; cursor: pointer; }
+  .filter:hover, .undo:hover { color: #1f55a5; }
+  .undo { all: unset; position: absolute; right: 184px; top: 10px; font-size: 16px; line-height: 24px; color: #8991a9; cursor: pointer; }
+  .fmenu { position: absolute; right: 14px; top: 35px; z-index: 5; width: 180px; box-sizing: border-box; padding: 5px; border-radius: 8px; background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.2); }
+  .fmenu__i { all: unset; box-sizing: border-box; display: block; width: 100%; height: 38px; padding-left: 25px; border-radius: 6px; font-size: 16px; line-height: 38px; position: relative; cursor: pointer; }
+  .fmenu__i:hover, .fmenu__i:focus-visible { background: #f2f6fc; }
+  .fmenu__i.is-on::before { content: ""; position: absolute; left: 13px; top: 17px; width: 5px; height: 5px; border-radius: 3px; background: #cc3d00; }
+  .fmenu__x { all: unset; position: absolute; right: -13px; top: 9px; width: 26px; height: 26px; border-radius: 13px; background: #c4c8d0; color: #fff; font-size: 20px; line-height: 25px; text-align: center; cursor: pointer; }
+  .user { position: absolute; left: 989px; top: 13px; font-size: 14px; line-height: 17px; font-weight: 600; color: #8991a9; }
+  .user::after { content: ""; position: absolute; left: -1px; top: 13px; width: 4px; height: 4px; border-radius: 2px; background: #f6733c; }
+  .menu-ic { position: absolute; left: 986px; top: 48px; color: #656c87; }
+
+  /* Разделы настроек */
+  .nav { position: absolute; left: 60px; top: 83px; width: 236px; display: flex; flex-direction: column; gap: 2px; }
+  .nav__it { all: unset; position: relative; cursor: default; height: 31px; box-sizing: border-box; padding: 0 12px 0 16px; border-radius: 6px; display: flex; align-items: center; white-space: nowrap; }
+  .nav__it--sub { padding-left: 36px; }
+  .nav__it .ic { margin-left: 8px; color: #8991a9; }
+  button.nav__it:not(.is-on):hover { background: #f0f3f7; }
+  .nav__it .toggle { all: unset; cursor: pointer; display: flex; }
+  .nav__it.is-on { background: #ebf4ff; font-weight: 700; }
+  .nav__it.is-on::before { content: ""; position: absolute; left: 0; top: 8px; width: 3px; height: 16px; border-radius: 4px; background: #cc3d00; }
+  .sw { margin-left: auto; width: 24px; height: 16px; border-radius: 10px; background: #f6733c; position: relative; }
+  .sw::after { content: ""; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 6px; background: #fff; }
+
+  /* Карточка раздела */
+  .card { position: absolute; left: 303px; top: 76px; width: 669px; height: 692px; box-sizing: border-box; padding: 20px 30px; border-radius: 8px 8px 0 0; background: #fff;
+    box-shadow: 0 0 6px rgba(0,0,0,.15); overflow: hidden auto; scrollbar-width: thin; }
+  .h { margin: 0 0 4px; height: 30px; display: flex; align-items: center; font-size: 16px; font-weight: 600; color: var(--text-color, #313e78); }
+  .add { margin-left: 17px; width: 36px; height: 24px; border-radius: 12px; background: #f5f5f5; color: #000; display: flex; align-items: center; justify-content: center; }
+  button { font: inherit; letter-spacing: inherit; }
+  .row { all: unset; box-sizing: border-box; width: 100%; height: 31px; display: flex; align-items: center; white-space: nowrap; }
+  .row > .ic:first-child, .row > .dolyami { margin-right: 7px; color: #9ea8b2; }
+  .row .arr { margin: 0 5px 0 10px; color: #8991a9; }
+  .row .where { font-size: 14px; color: #8991a9; }
+  .row--cash { color: #333; }
+  .row--group { font-weight: 600; }
+  button.row, button.calc, button.nav__it { cursor: pointer; }
+  button:focus-visible { outline: 2px solid #0085f2; outline-offset: -2px; }
+  button.row:hover .where, button.row:hover .arr { color: #656c87; }
+  .row.is-open { font-weight: 600; }
+  /* Вложенные строки: иконка / название / банк или точка (колонка x=652) */
+  .kid { position: relative; height: 31px; padding-left: var(--pad, 48px); display: flex; align-items: center; white-space: nowrap; }
+  .kid .ic, .kid .ic24 { position: absolute; left: 24px; color: #9ea8b2; }
+  .kid .ic24 { font-size: 16px; line-height: 16px; }
+  .kid__logo { position: absolute; left: 24px; width: 16px; height: 16px; border-radius: 4px; }
+  .is-del .kid__logo { opacity: .5; }
+  .kid .bank { position: absolute; left: var(--bank, 319px); font-size: 14px; color: #8991a9; }
+  .kids--flat .kid { margin-left: -23px; --bank: 339px; } /* «Наличные» в прототипе — без отступа */
+  /* Пустая группа: белые блоки на сером фоне, стиль — экран «Продажи → Ограничения» (край x=303, y=76, зазор 8, скругление 8, тень по замеру) */
+  .card.card--tiles { left: 295px; top: 72px; width: 685px; height: 696px; padding: 4px 8px 8px; background: none; box-shadow: none; }   /* запас 8 — под тени блоков */
+  /* Подключенные способы: строки прототипа в белом блоке, названия — по линии с плитками */
+  .on { padding: 12px; border-radius: 8px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.03), 0 0 8px rgba(0,0,0,.03); }
+  button.add { all: unset; box-sizing: border-box; margin-left: 8px; width: 36px; height: 24px; border-radius: 12px; background: #f5f5f5; color: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  button.add:hover { background: #e8ebf1; }
+  button.add:focus-visible { outline: 2px solid #0085f2; }
+  .on .meth + .meth, .on .meth + .kidw { margin-top: 8px; }   /* воздух между способами */
+  .on .row { padding: 0 12px; }
+  .on .row > .ic:first-child { width: 16px; margin-right: 8px; color: #656c87; }
+  .on .kidw { margin-left: 28px; }
+  .on .kid { --pad: 32px; --bank: 312px; }   /* вложенные — на 24px (иконка 16 + 8) правее названия способа, с иконкой и без */
+  .on .kid--2.is-bare { --pad: 48px; }
+  .on .kid--parent { margin-left: 28px; --pad: 32px; }
+  .on .kid__logo, .on .kid > .ic, .on .kid > .ic24 { left: 8px; }   /* ровно под названием способа */
+  .on .meth--one .kid { --pad: 8px; }   /* ровно под названием способа */
+  .on .meth--one .kid > .ic, .on .meth--one .kid > .ic24 { display: none; }
+  .on .kidw > .row { padding: 0 8px; margin-left: -24px; width: calc(100% + 24px); border-radius: 6px; }
+  .on .kidw:hover > .row, .on .kidw:focus-within > .row { background: #f0f3f9; }
+  /* Один белый блок с заголовком внутри — как в разделах «Смены и чек», «Чаевые» прототипа */
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; box-sizing: border-box; padding: 10px 12px 12px; border-radius: 8px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.03), 0 0 8px rgba(0,0,0,.03); }
+  .tile { box-sizing: border-box; border-radius: 8px; background: none; }
+  .tiles__start { grid-column: 1 / -1; margin: 0; padding: 4px 12px; font-size: 16px; line-height: 24px; font-weight: 600; color: #000; }
+  .tiles__lead { margin: 0; font-size: 14px; line-height: 18px; color: #999; }
+  .tile { cursor: pointer; border: 0; margin: 0; text-align: left; color: inherit; padding: 10px 12px; display: flex; flex-direction: column; }
+  .tile:hover { background: #f2f6fc; }
+  .tile__head { display: flex; align-items: center; gap: 8px; height: 24px; font-size: 16px; color: #000; }
+  .tile .ic { width: 16px; color: #656c87; }
+  .tile__desc { margin: 6px 0 0 24px; /* под названием: иконка 16 + зазор 8 */ font-size: 14px; line-height: 17px; color: #8991a9; }
+  /* «Можно подключить» под подключенными: отдельный белый блок, спокойнее верхнего */
+  .tiles.tiles--off { margin-top: 12px; padding: 12px; gap: 0 8px; background: none; box-shadow: none; }   /* прямо на фоне страницы: акцент остается на подключенных */
+  .tiles--off .tile:hover { background: #fff; }
+  .tiles.tiles--back { background: #eff0f3; }   /* переключатель «Подложка» на панели справа */
+  .tiles--back .tile:hover { background: #e4e6eb; }
+  .tiles--off .tiles__start { margin-bottom: 6px; padding: 0 12px; font-size: 15px; font-weight: 400; color: #727a94; }
+  .tiles--off .tile { padding: 8px 12px; }
+  .tiles--off .tiles__start + .tile:last-child { grid-column: 1 / -1; }   /* одна плитка — на всю ширину */
+  .tiles--off .tile__head { font-size: 15px; }
+  .tiles--off .tile .ic { color: #8991a9; }
+  .tiles--off .tile__desc { margin-top: 4px; line-height: 18px; color: #727a94; }
+  .row--plain { padding-left: 24px; height: 35px; }
+  .dolyami { flex: none; width: 16px; height: 16px; }
+  /* глиф e9aa смотрит вниз: свернутое — вправо */
+  .arr, .right { transform: rotate(-90deg); }
+  .arr.down { transform: none; }
+  .h--calc { margin: 27px 0 5px; }
+  .calc { all: unset; box-sizing: border-box; width: 100%; height: 32px; display: flex; align-items: center; gap: 8px; }
+  .chk { flex: none; box-sizing: border-box; width: 16px; height: 16px; border: 1px solid #d2d6da; border-radius: 4px; position: relative; }
+  .chk.is-on::after { content: ""; position: absolute; left: 5px; top: 0; width: 5px; height: 10px; border: solid #cc3d00; border-width: 0 2px 2px 0; transform: rotate(40deg); }
+
+  .apply:hover { border-color: #3fa142; }
+  .apply[hidden], .filter[hidden], .filter__x[hidden], .undo[hidden], .fmenu[hidden] { display: none; }
+
+  /* Кнопки помощи справа внизу */
+  .round { z-index: 7; position: absolute; left: 982px; width: 32px; height: 32px; border-radius: 16px; background: #f0f0f0; color: #666; display: flex; align-items: center; justify-content: center; }
+  .round--help { background: #eeebff; color: #5b45c9; font-size: 17px; font-weight: 600; }
+
+  /* Блок «Добавьте оплату» (Первый вход) */
+  .promo { position: absolute; left: 12px; right: 12px; bottom: 11px; height: 138px; box-sizing: border-box; padding: 14px 15px; border-radius: 8px; background: #f8f8f8; }
+  .promo__t { font-size: 18px; line-height: 24px; color: #999; margin-bottom: 7px; }
+  .promo__l { font-size: 14px; line-height: 27px; color: #1f5fbf; }
+
+  /* Окно «Нельзя отменить полный расчет» */
+  .modal { position: absolute; inset: 0; z-index: 9; }
+  .modal[hidden] { display: none; }
+  /* Окна из прототипа: красное — удаление и запрет, синее — вопрос и сообщение */
+  .warn { position: absolute; left: 335px; top: 50%; transform: translateY(-50%); width: 350px; min-height: 166px; box-sizing: border-box; padding: 38px 30px 24px; text-align: center; border-radius: 8px; --c: #3b86d8;
+    background: linear-gradient(135deg, #fff 45%, #ebf4ff); box-shadow: 0 6px 40px rgba(0,0,0,.2); font-size: 18px; line-height: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .warn--red { --c: #cc2b2b; background: linear-gradient(135deg, #fff 45%, #fdeceb); }
+  .warn::before { content: ""; position: absolute; left: 155px; top: 18px; width: 40px; height: 3px; border-radius: 2px; background: var(--c); }
+  .warn p { margin: 0; }
+  .warn small { font-size: 15px; line-height: 18px; color: #656c87; }
+  .warn__btns { display: flex; gap: 12px; margin-top: 14px; }
+  .warn__btns button { all: unset; cursor: pointer; width: 86px; height: 22px; border: 1px solid #ea7b3c; border-radius: 12px; font-size: 14px; line-height: 22px; background: #fff; }
+  .warn__btns .is-yes { border-color: #e06a6a; } .warn__btns .is-no { border-color: #5a93d6; }
+  .warn__btns button:hover { background: #f7f7f7; }
+  .warn__btns button:focus-visible { outline: 2px solid #0085f2; outline-offset: 1px; }
+  .warn__x { all: unset; cursor: pointer; position: absolute; right: 13px; top: 13px; width: 16px; height: 16px; color: #656c87; font-size: 22px; line-height: 16px; }
+
+  button.kid { all: unset; box-sizing: border-box; position: relative; width: 100%; height: 31px; padding-left: var(--pad, 48px); display: flex; align-items: center; white-space: nowrap; cursor: pointer; border-radius: 6px; }
+  /* Действия со строкой: появляются при наведении, как в прототипе */
+  .kidw { position: relative; }
+  .kidw:hover .kid, .kidw:focus-within .kid { background: #f0f3f9; }
+  .kid--2 { --pad: 64px; }
+  .kid--parent { color: #8991a9; }
+  .is-del .kid { color: #8991a9; }
+  .kid__act { position: absolute; right: 6px; top: 2px; display: flex; gap: 8px; opacity: 0; }
+  .kidw:hover .kid__act, .kidw:focus-within .kid__act { opacity: 1; }
+  .kid__act button { all: unset; width: 27px; height: 27px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #656c87; cursor: pointer; }
+  .kid__act button:hover { background: #dfe5ef; }
+  .kid__act .ic { position: static; color: inherit; }
+  .kid__act .kid__x { color: #cc2b2b; }
+  .kid__act button:focus-visible { outline: 2px solid #0085f2; }
+
+  /* Компонент «ДОГОВОР» поверх экрана */
+  .emb { position: absolute; left: 0; top: 0; width: 1024px; height: 768px; border: 0; z-index: 8; background: transparent; }
+  .emb[hidden], .cp[hidden] { display: none; }
+
+  /* Карточка способа: панель 601, блоки 541 — как в прототипе */
+  .cp { position: absolute; right: 0; top: 0; width: 601px; height: 768px; z-index: 6; background: #f8f8f8; box-shadow: -6px 0 11px rgba(0,0,0,.11); font-size: 14px; letter-spacing: -.1974px; }
+  .cp__head { position: absolute; left: 20px; top: 0; width: 528px; height: 44px; display: flex; align-items: center; gap: 6px; color: #8991a9; }
+  .cp__head span + span { margin-left: 14px; }
+  .cp__save, .cp__edit { all: unset; cursor: pointer; margin-left: auto; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #656c87; }
+  .cp__save { background: #3fa142; color: #fff; }
+  .cp__edit:hover { background: #ececec; }
+  .cp__x { all: unset; cursor: pointer; position: absolute; right: 9px; top: 6px; width: 32px; height: 32px; border-radius: 16px; background: #ececec; color: #656c87; font-size: 26px; line-height: 30px; text-align: center; }
+  .cp__x:hover { background: #e0e0e0; }
+  .cp__body { position: absolute; left: 8px; top: 45px; width: 541px; bottom: 0; overflow: hidden auto; scrollbar-width: none; padding-bottom: 16px; box-sizing: border-box; }
+  .cp button:focus-visible, .cp input:focus-visible { outline: 2px solid #0085f2; outline-offset: 1px; }
+  .cb { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 8px; line-height: 18px; }
+  .cb h3 { margin: 0 0 8px; height: 24px; font-size: 16px; font-weight: 400; display: flex; align-items: center; letter-spacing: -.22px; }
+  .cb .lbl { color: #8991a9; }
+  .cb__title { display: flex; align-items: center; gap: 16px; height: 36px; margin-bottom: 10px; border-bottom: 1px solid #ccc; font-size: 20px; }
+  .cb__title b { font-weight: 600; }
+  .cb__logo { flex: none; width: 32px; height: 32px; margin-right: -4px; border-radius: 8px; object-fit: contain; }
+  .cb__legal { margin-bottom: 2px; }
+  .cl { margin-top: 12px; }
+  .cb h3 + .cl, .cl:first-child { margin-top: 0; }
+  .cl__r { display: flex; align-items: center; gap: 9px; min-height: 20px; }
+  .cl__h { font-size: 12px; line-height: 15px; color: #b5b5b5; }
+  .lnk { all: unset; cursor: pointer; color: #1f55a5; }
+  .lnk:hover { text-decoration: underline; }
+  .cf { all: unset; box-sizing: border-box; height: 24px; line-height: 24px; border-bottom: 1px solid #ddd; }
+  .cf::placeholder { color: #b5b5b5; }
+  .cf:focus { border-bottom-color: #0085f2; }
+  .cf--view { border-bottom-color: transparent; }
+  .cf--title { width: 100%; height: 34px; line-height: 34px; border: 0; font-size: 20px; font-weight: 600; }
+  .cf--note { flex: 1; border: 0; font-size: 15px; } .cf--wide { display: block; width: 100%; }
+  .cf--num { flex: 1; } .cf--date { width: 62px; } .cf--pc { width: 28px; }
+  .cb__per { margin-top: 8px; } .cb__pick { margin-bottom: 10px; } .cb__pt { height: 28px; }
+  .lbl--add, .del { all: unset; cursor: pointer; }
+  .lbl--add:hover { color: #333 !important; }
+  .del { width: 20px; height: 20px; color: #8991a9; font-size: 18px; line-height: 18px; text-align: center; } .del:hover { color: #cc2b2b; }
+  .tgl { all: unset; cursor: pointer; width: 24px; height: 16px; border-radius: 8px; background: #c4c8d0; position: relative; }
+  .tgl::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 6px; background: #fff; }
+  .tgl.is-on { background: #f6733c; } .tgl.is-on::after { left: 10px; }
+  .cb__adv { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #fff4e5; font-size: 13px; }
+  .cp .add { all: unset; cursor: pointer; margin-left: 17px; width: 36px; height: 24px; border-radius: 12px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+  .cm { position: absolute; z-index: 2; min-width: 150px; max-height: 420px; overflow: auto; box-sizing: border-box; padding: 8px; border-radius: 8px; background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.2); }
+  .cm--rich { width: 440px; }
+  .cm__i { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 7px 12px 7px 18px; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 20px; position: relative; }
+  .cm__i:hover, .cm__i:focus-visible { background: #f2f6fc; }
+  .cm__i.is-on::before { content: ""; position: absolute; left: 7px; top: 15px; width: 5px; height: 5px; border-radius: 3px; background: #cc3d00; }
+  .cm__i small { display: inline-block; white-space: nowrap; margin-left: 12px; font-size: 12px; color: #8991a9; }
+  .cm__i em { display: block; font-style: normal; font-size: 12px; line-height: 15px; color: #8991a9; }
+
+  /* Стикер в панели демо */
+  .demo-sticker { padding: 8px 6px 0; font: 14px var(--font-font-family-default, Inter), sans-serif; color: var(--text-text-color, #333); }
+  .demo-sticker__st { color: var(--text-label_text-color, #8991a9); }
+  .demo-sticker__t { margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script src="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/demo-frame/demo-frame.js"></script>
+<script src="cards.js"></script>
+<script>
+/* ---------- Данные (из прототипа) ---------- */
+const ACC = [['e931', 'Продажи', 82], ['e977', 'Заказы', 132], ['e933', 'Каталог', 182], ['e972', 'Скидки', 232], ['e92f', 'Склад', 282], ['e949', 'Гос-мы', 332],
+  ['e96f', 'Клиенты', 382], ['e93e', 'Док-ты', 432], ['e938', 'Сотр-ки', 482], ['e962', 'Главны…', 532], ['e92d', 'Настр-ки', 583]];
+const NAV = [
+  { t: 'Смены и чек' }, { t: 'Ограничения' }, { t: 'Интерфейс' }, { t: 'Способы оплаты', id: 'pay' }, { t: 'Возвраты и удаления' },
+  { t: 'Бронь', arr: 'right' }, { t: 'Доставка', arr: 'down', sw: 1 }, { t: 'Режим работы', sub: 1 }, { t: 'Районы обслуживания', sub: 1 }, { t: 'Виджет', sub: 1 },
+  { t: 'Печатные формы', arr: 'right' }, { t: 'Подсказки при прода...', sw: 1 }, { t: 'Уведомления клиентам', sw: 1 }, { t: 'Чаевые', sw: 1 },
+];
+/* Вложенные строки: [название, банк или точка, отступ 1/2, иконка]; иконка — код в шрифте или файл цветного логотипа из ../img/services/ */
+const BANKS = [['Компания Тензор', 'ПСБ', 1], ['Мили', 'Сбербанк', 1], ['г. Ярославль, ул. Угличская, 4...', 'Сбербанк', 2], ['Ресторан Мили', 'Райффайзен', 2], ['Столовая', 'ВТБ', 2]];
+/* Способы. g — группа во варианте «По группам»: online / till / other */
+const METHODS = {
+  cash: { g: 'till', ic: 'e641', t: 'Наличные', w: 'Ресторан Мили, Столовая (3)',
+    kids: [['Наличные', 'Ресторан Мили, Столовая', 1, 'e641'], ['Нефискальные', 'Компания Тензор', 1, 'eab6'], ['Питание детей', 'Столовая', 1, 'eb6b']] },
+  term: { g: 'till', ic: 'e71b', t: 'Банковский терминал', w: 'Компания Тензор, Мили&nbsp; (5)', kids: BANKS },
+  book: { g: 'online', ic: 'e75f', t: 'Агрегаторы бронирования', w: 'База отдыха', kids: [['Яндекс.Путешествия', 'База отдыха', 1, 'yandex-travel.png']] },
+  deliv: { g: 'online', ic: 'eb73', t: 'Агрегаторы доставки', w: 'Мили, Аксиома',
+    kids: [['Яндекс.Еда', 'Мили', 1, 'yandex-eda.png'], ['Delivery Club', 'Аксиома', 1, 'delivery.png'], ['Chibbis', 'Аксиома', 1, 'chibbis.png'], ['EdaSakhalin.ru', 'Аксиома', 1, 'edasakhalin.png'], ['Купер', 'Аксиома', 1, 'kuper.svg']] },
+  qrt: { g: 'till', ic: 'e915', t: 'QR-код на кассе', w: 'Мили, Инори', kids: [['Мили', 'Райффайзен', 1], ['Инори', 'Сбербанк', 1]] },   // только в «По трем группам»
+  qr: { g: 'online', ic: 'e915', t: 'Оплата по QR-коду', w: 'Мили, Инори', kids: [['Мили', 'Райффайзен', 1], ['Инори', 'Сбербанк', 1]] },
+  credit: { g: 'till', ic: 'ebad', t: 'Банковский кредит', w: 'Компания Тензор, Мили&nbsp; (5)', kids: BANKS },
+  cert: { g: 'other', ic: 'e732', t: 'Электронные сертификаты (491-ФЗ)', w: 'Мили', kids: [['Ресторан Мили', 'Сбербанк', 1]] },
+  net: { g: 'online', ic: 'globe', t: 'Интернет-платежи', w: 'Компания Тензор, Мили',
+    kids: [['Компания Тензор', 'Альфа-Банк', 1], ['Мили', 'Райффайзенбанк', 1], ...BANKS.slice(2)] },
+  acc: { g: 'other', ic: 'ea93', t: 'Оплата на р/счет от юр. лица', w: 'Компания Тензор', kids: [['Компания Тензор', 'Альфа-Банк', 1]] },
+  custom: { g: 'other', ic: 'eb5f', t: 'Другой', w: 'Мили', kids: [['Статичный QR', 'Мили', 1]] },
+  /* из статьи «Способы оплаты», в прототипе способов их нет; показываются только в «По трем группам» */
+  nofisc: { g: 'other', ic: 'eab6', t: 'Нефискальные операции', w: 'Компания Тензор', kids: [['Нефискальные', 'Компания Тензор', 1]] },
+  salary: { g: 'other', ic: 'ea4c', t: 'Оплата под зарплату', w: 'Столовая', kids: [['Под зарплату', 'Столовая', 1]] },
+  dolyami: { g: 'online', ic: 'dolyami', t: 'Долями', w: 'Мили' },   // в прототипе не раскрывается
+  free: { g: 'other', t: 'Без оплаты', w: 'Мили, Инори', kids: [['Представительские расходы', 'Мили', 1, 'ea9b', 24], ['Питание персонала', 'Мили, Инори', 1, 'e654', 24]] },
+};
+const VIEWS = {
+  first: { t: 'Первый вход', cash: { w: 'Аксиома, Инори', plain: 1, kids: [['Наличные', 'Аксиома, Инори', 1, 'e641']] }, list: [] },
+  typical: { t: 'Типовое', list: ['term', 'qr'], over: { term: { t: 'Банковская карта', w: 'Компания Тензор, Мили&nbsp; (3)', kids: BANKS.slice(0, 2).concat(BANKS.slice(3, 4)) }, net: { kids: [['Компания Тензор', 'Альфа-Банк', 1], ['Мили', 'Райффайзенбанк', 1]] } }, extra: ['net'], skip: ['term'] },   // extra — есть только в «По трем группам», skip — только в «Как в прототипе»
+  max: { t: 'Максимальное', list: ['term', 'book', 'deliv', 'qr', 'credit', 'cert', 'net', 'acc', 'custom', 'dolyami'], free: 1, extra: ['nofisc', 'salary', 'qrt'], skip: ['credit'] },
+};
+/* Плитки пустой группы: [способ, иконка, название, описание, шаг в «ДОГОВОРЕ»]; без шага — карточка способа, calc:N — флажок из «Способов расчета» */
+const TILES_HEAD = { till: 'Начните принимать платежи', online: 'Начните принимать платежи', other: 'Настройте особые условия расчетов' };
+const TILES = {
+  till: [
+    ['cash', 'e641', 'Наличные', 'Принимайте наличные на кассе. Включите ввод полученной суммы, и Saby сам посчитает сдачу'],
+    ['term', 'e71b', 'Банковский терминал', 'Принимайте оплату картой. Подключите терминал к кассе, и сумма передастся на него автоматически', 'терминал'],
+    ['qrt', 'e915', 'QR-код', 'Покажите QR-код на экране, в чеке или на табличке у кассы. Saby сам передаст сумму покупки, а комиссия ниже, чем по карте', 'QRкод'],
+    ['credit', 'ebad', 'Банковский кредит', 'Продавайте товары в кредит или рассрочку от банка. Покупатель платит банку частями, а вы сразу получаете всю сумму'],
+  ],
+  online: [
+    ['net', 'globe', 'Интернет-платежи', 'Подключите оплату на сайте, в приложении и по ссылке. Клиент выберет способ оплаты на странице банка: картой, SberPay, T-Pay или другой', 'интернет'],
+    ['qr', 'e915', 'QR-код', 'Добавьте QR-код СБП на страницу оплаты. Клиенту не нужно вводить данные карты, а комиссия ниже, чем по карте', 'QRкод'],
+    ['deliv', 'eb73', 'Агрегаторы доставки', 'Сервис, например «Яндекс Еда» или «Купер», принимает оплату, а Saby учитывает ее и готовит документы для расчетов'],
+    ['book', 'e75f', 'Агрегаторы бронирования', 'Площадка, например «Яндекс Путешествия», принимает оплату от гостя, а Saby учитывает ее и готовит документы'],
+  ],
+  other: [
+    ['nofisc', 'eab6', 'Нефискальные операции', 'Продавайте за наличные без онлайн‑кассы. Saby учтет выручку и сформирует чек, но не передаст данные в ФНС'],
+    ['acc', 'ea93', 'Оплата на р/счет от юр. лица', 'Компания платит безналичным переводом, а Saby оформляет реализацию на юридическое лицо'],
+    ['free', 'ea35', 'Без оплаты', 'Выдавайте товары бесплатно, например спецодежду сотрудникам. Saby оформит списание и не включит их в выручку'],
+    ['cert', 'e732', 'Сертификат СФР', 'Принимайте электронные сертификаты за средства реабилитации. В карточке товара укажите код ТРУ'],
+    ['salary', 'ea4c', 'Оплата под зарплату', 'Сотрудник получает товар сразу, а оплату удержат из зарплаты. Saby посчитает сумму таких покупок'],
+    ['prepay', 'ec91', 'Предоплата', 'Принимайте предоплату за товары под заказ: наличными или безналично', 'calc:2'],
+    ['lend', 'ebad', 'Отгрузка в кредит', 'Покупатель забирает товар сразу, а оплачивает позже: полностью или частями', 'calc:1'],
+    ['custom', 'eb5f', 'Другой', 'Добавьте свой способ оплаты, если его нет в списке, например статичный QR-код'],
+  ],
+};
+/* «…» у строки — выбор договора эквайринга: шаг мастера «ДОГОВОР» */
+const START = { term: 'терминал', qr: 'QRкод', qrt: 'QRкод', net: 'интернет' };
+/* Группы: [id, заголовок справа, короткое название в меню] */
+const GROUPS = [['till', 'Оплата на кассе', 'На кассе'], ['online', 'Онлайн-оплата'], ['other', 'Особые условия расчетов']];
+const CALC = ['Полный расчет', 'Кредит', 'Аванс / Предоплата'];
+
+/* ---------- Состояние ---------- */
+const S = { view: 'first', menu: 'groups', group: 'online', back: 'on', navOpen: true, edited: {}, added: {}, deleted: {}, filter: 'act', open: new Set(), closed: new Set(), calc: [true, false, false] };
+
+/* ---------- Верстка ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* Без висячих предлогов и союзов: после коротких слов — неразрывный пробел */
+const nb = (t) => t.replace(/(?<![а-яёa-z-])(в|во|на|по|к|ко|с|со|и|а|о|об|от|до|для|из|за|у|не|ни|или|чем|без|при|над|под|если|его|ее|их) (?=\S)/gi, '$1\u00a0');
+const GLOBE = '<svg class="globe" viewBox="1 1 22 22" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zM12 1.5v21M1.5 12h21M12 1.5c-7 5.6-7 15.4 0 21M12 1.5c7 5.6 7 15.4 0 21M3.6 5.8c4.6 2.5 12.2 2.5 16.8 0M3.6 18.2c4.6-2.5 12.2-2.5 16.8 0"/></svg>';   // контурный глобус: в шрифте ui-kit такого нет
+const glyph = (code) => (code === 'globe' ? GLOBE : `&#x${code};`);
+const ic = (code, cls = '') => `<i class="ic ${cls}" aria-hidden="true">${glyph(code)}</i>`;
+const DOLYAMI = '<svg class="dolyami" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 3h2v13H1zM5 2h2v13H5zM9 1h2v13H9zM13 0h2v13h-2z"/></svg>';
+const where = (w) => `${ic('e9aa', 'arr')}<span class="where">${w}</span>`;
+
+/* Открыта одна группа (вариант «По трем группам»), не «Удаленные» */
+const inSplit = () => S.menu === 'groups' && !!S.group && !isDel();
+const keyOf = (id, i) => `${S.view}|${id}|${i}`;
+const isDel = () => S.filter === 'del';
+/* Способ в текущем представлении: строки прототипа + подключенные из плиток, без учета правок */
+function raw(id) {
+  const v = VIEWS[S.view], m = { id, ...METHODS[id], ...(v.over && v.over[id]), ...(id === 'cash' && v.cash) };
+  const inView = id === 'cash' || v.list.includes(id) || (v.extra || []).includes(id) || (id === 'free' && v.free);
+  if (inSplit()) { delete m.plain; m.ic = m.ic || 'ea35'; }   // в блоке «Подключено» все строки раскрываются и со значком
+  if (m.kids) m.kids = [...(inView ? m.kids : []), ...(S.added[id] || [])];
+  return m;
+}
+/* + правки из карточек; rows — [строка, номер] под текущий фильтр */
+function method(id) {
+  const m = raw(id); if (!m.kids) return m;
+  m.kids = m.kids.map((k, i) => S.edited[keyOf(id, i)] ? [...S.edited[keyOf(id, i)], ...k.slice(2)] : k);
+  const skip = S.menu === 'groups' && (VIEWS[S.view].skip || []).includes(id) ? m.kids.length - (S.added[id] || []).length : 0;
+  const moved = id === 'cash' && S.menu === 'groups' && (VIEWS[S.view].extra || []).includes('nofisc');   // «Нефискальные» — отдельный способ в «Особых условиях»
+  m.rows = m.kids.map((k, i) => [k, i]).filter(([, i]) => !!S.deleted[keyOf(id, i)] === isDel() && !(moved && i === 1) && i >= skip);
+  if (moved || skip || S.added[id] || m.kids.some((_, i) => S.edited[keyOf(id, i)] || S.deleted[keyOf(id, i)])) {   // сводка по оставшимся строкам
+    const names = namesOf(id, m.rows.map(([k]) => k));
+    m.w = esc(names.slice(0, 2).join(', ')) + (names.length > 2 ? `&nbsp; (${names.length})` : '');
+  }
+  return m;
+}
+/* Компании и точки строк: у договоров это название строки, у остальных — правая колонка */
+const namesOf = (id, kids) => [...new Set(kids.flatMap((k) => (['term', 'credit', 'net', 'qr', 'qrt', 'acc', 'cert'].includes(id) ? [k[0]] : k[1].split(', '))))];
+/* Есть ли что показать под текущим фильтром */
+const shown = (id) => { const m = method(id); return !m.kids || m.plain ? !isDel() : m.rows.length > 0; };
+const act = (name, id, i, code, title, cls = '') => `<button type="button" class="${cls}" data-${name}="${id}:${i}" title="${title}" aria-label="${title}">${ic(code)}</button>`;
+function kidRow(id, [t, bank, lvl, icon, size], i) {
+  if (inSplit() && t === METHODS[id].t && method(id).rows.length === 1) { t = bank; bank = ''; }   // одна строка с названием способа: вместо повтора — компании
+  return `<div class="kidw"><button type="button" class="kid${lvl === 2 ? ' kid--2' : ''}${icon ? '' : ' is-bare'}" data-kid="${id}:${i}">${
+    /\.(png|svg)$/.test(icon) ? `<img class="kid__logo" src="../img/services/${icon}" alt="">` : icon ? `<i class="${size ? 'ic24' : 'ic'}" aria-hidden="true">&#x${icon};</i>` : ''}${esc(t)}<span class="bank">${esc(bank)}</span></button><span class="kid__act">${
+    isDel() ? act('restore', id, i, 'e629', 'Восстановить') : (START[id] ? act('pick', id, i, 'eab4', 'Выбрать договор') : '') + act('del', id, i, 'e65c', 'Удалить', 'kid__x')}</span></div>`;
+}
+/* Точка без своей компании в списке (договор компании удален или наоборот) — компания серым заголовком */
+function kidsHTML(id) {
+  const m = method(id), vis = new Set(m.rows.map(([, i]) => i)); let last = -1;
+  return m.rows.map(([k, i]) => {
+    let top = '';
+    if (k[2] === 2) {
+      let p = i; while (p >= 0 && m.kids[p][2] === 2) p--;
+      if (p >= 0 && !vis.has(p) && last !== p) { top = `<div class="kid kid--parent">${esc(m.kids[p][0])}</div>`; last = p; }
+    }
+    return top + kidRow(id, k, i);
+  }).join('');
+}
+/* Строка способа; cls — оформление, noIcon — как «Наличные» и «Без оплаты» в прототипе */
+function row(id, cls = '', noIcon) {
+  if (!shown(id)) return '';
+  const m = method(id), open = m.kids && !m.plain && (isDel() ? !S.closed.has(id) : S.open.has(id));
+  const icon = noIcon ? '' : m.ic === 'dolyami' ? DOLYAMI : m.ic ? ic(m.ic) : '<span style="width:23px;flex:none"></span>';
+  if (m.plain) return `<div class="row ${cls}">${icon}<span>${m.t}</span><span class="where" style="margin-left:24px">${m.w}</span></div>`;
+  if (!m.kids) return `<div class="row ${cls}">${icon}<span>${m.t}</span>${where(m.w)}</div>`;
+  return `<button type="button" class="row ${cls}${open ? ' is-open' : ''}" data-row="${id}" aria-expanded="${!!open}">${icon}<span>${m.t}</span>${
+    open ? ic('e9aa', 'arr down') : where(m.w)}</button>${open ? `<div class="${isDel() ? 'is-del' : ''}${noIcon && id === 'cash' ? ' kids--flat' : ''}">${kidsHTML(id)}</div>` : ''}`;
+}
+const groupRow = (id, t) => `<button type="button" class="row row--group" data-fold="${id}" aria-expanded="${!S.closed.has(id)}">${t}${ic('e9aa', S.closed.has(id) ? 'arr' : 'arr down')}</button>`;
+const head = (t) => `<h2 class="h">${t}<span class="add">${ic('eadd')}</span></h2>`;
+
+const calcOf = (step) => (/^calc:/.test(step || '') ? +step.slice(5) : 0);
+const tileOn = (id, step) => (calcOf(step) ? S.calc[calcOf(step)] : idsNow().includes(id));
+const tile = ([id, icon, t, desc, step]) => `<button type="button" class="tile" data-connect="${id}" data-step="${step || ''}">
+  <span class="tile__head">${ic(icon)}${t}</span><span class="tile__desc">${nb(desc)}</span></button>`;
+/* Способ без карточки (предоплата, отгрузка в кредит): строка, крестик выключает флажок */
+const calcRow = ([, icon, t, , step]) => `<div class="kidw"><div class="row">${ic(icon)}<span>${t}</span></div><span class="kid__act"><button type="button" class="kid__x" data-calc="${calcOf(step)}" title="Выключить" aria-label="Выключить: ${t}">${ic('e65c')}</button></span></div>`;
+/* Подключенный способ в группе: всегда раскрыт, «+» — еще один договор, точка или вид оплаты */
+const methRow = (g) => (id) => { const m = method(id), t = TILES[g].find((x) => x[0] === id);
+  const one = m.rows.length === 1 && /^e\w{3}$/.test(m.rows[0][0][3] || '');   // одна строка со значком из шрифта: значок не показываем, он повторяет способ
+  return `<div class="meth${one ? ' meth--one' : ''}"><div class="row is-open">${ic(m.ic)}<span role="heading" aria-level="2">${m.t}</span><button type="button" class="add" data-connect="${id}" data-step="${(t && t[4]) || ''}" title="Добавить" aria-label="Добавить: ${m.t}">${ic('eadd')}</button></div>${kidsHTML(id)}</div>`; };
+/* Группа: ничего не подключено — один белый блок с плитками; иначе подключенные строками, у каждого «+», и «Можно подключить» вторым белым блоком */
+function groupHTML(g) {
+  const pos = (id) => TILES[g].findIndex((t) => t[0] === id);
+  const on = idsNow().filter((id) => inGroup(id, g)).sort((a, b) => pos(a) - pos(b)).map(methRow(g)).join('') + TILES[g].filter((t) => calcOf(t[4]) && tileOn(t[0], t[4])).map(calcRow).join('');
+  const off = TILES[g].filter((t) => !tileOn(t[0], t[4])).map(tile).join('');
+  if (!on) return `<div class="tiles"><h2 class="tiles__start">${TILES_HEAD[g]}</h2>${off}</div>`;
+  return `<section class="on">${on}</section>${off ? `<section class="tiles tiles--off${S.back === 'on' ? ' tiles--back' : ''}"><h2 class="tiles__start">Можно подключить</h2>${off}</section>` : ''}`;
+}
+/* Способы текущего представления и подключенные из плиток */
+const idsNow = () => { const v = VIEWS[S.view]; return [...new Set(['cash', ...(v.extra || []), ...v.list, ...Object.keys(S.added), ...(v.free ? ['free'] : [])])].filter((id) => id !== 'dolyami' && shown(id)); };   // «Долями» пока убраны из групп
+const inGroup = (id, g) => METHODS[id].g === g;
+
+function cardHTML() {
+  const v = VIEWS[S.view];
+  const calc = `<h2 class="h h--calc">Способы расчета</h2>${CALC.map((t, i) =>
+    `<button type="button" class="calc" role="checkbox" aria-checked="${S.calc[i]}" data-calc="${i}"><span class="chk${S.calc[i] ? ' is-on' : ''}"></span>${t}</button>`).join('')}`;
+  const promo = S.view === 'first' && !S.group ? '<div class="promo"><div class="promo__t">Добавьте оплату</div><div class="promo__l">Наличные</div><div class="promo__l">Безналичные</div><div class="promo__l">Без оплаты (списание)</div></div>' : '';
+  const none = '<p class="tiles__lead">Удаленных способов нет</p>', bottom = isDel() ? '' : calc + promo;
+  if (S.menu === 'proto') {
+    if (isDel() && !['cash', ...v.list, 'free'].some(shown)) return head('Способы оплаты') + none;
+    return head('Способы оплаты') + row('cash', 'row--cash', 1)
+      + (v.list.some(shown) ? groupRow('cashless', 'Безналичные') + (S.closed.has('cashless') ? '' : v.list.map((id) => row(id)).join('')) : '')
+      + (v.free ? row('free', 'row--plain', 1) : '') + bottom;
+  }
+  const ids = idsNow();
+  const of = (g) => ids.filter((id) => METHODS[id].g === g);
+  if (S.group) {
+    const list = ids.filter((id) => inGroup(id, S.group));
+    return inSplit() ? groupHTML(S.group) : head(GROUPS.find(([g]) => g === S.group)[1]) + (list.map((id) => row(id)).join('') || none);
+  }
+  return head('Способы оплаты') + (ids.length ? '' : none) + GROUPS.map(([g]) => of(g).map((id) => row(id)).join('')).join('') + bottom;
+}
+function navHTML() {
+  return NAV.map((n) => {
+    const tail = (n.arr ? ic('e9aa', n.arr) : '') + (n.sw ? '<span class="sw"></span>' : '');
+    if (n.id !== 'pay') return `<div class="nav__it${n.sub ? ' nav__it--sub' : ''}">${n.t}${tail}</div>`;
+    if (S.menu === 'proto') return `<div class="nav__it is-on">${n.t}</div>`;
+    return `<div class="nav__it${S.group ? '' : ' is-on'}"><button type="button" class="toggle" data-group="">${n.t}</button><button type="button" class="toggle" data-navfold aria-label="Группы способов оплаты" aria-expanded="${S.navOpen}">${ic('e9aa', S.navOpen ? 'down' : 'right')}</button></div>`
+      + (S.navOpen ? GROUPS.map(([g, t, short]) => `<button type="button" class="nav__it nav__it--sub${S.group === g ? ' is-on' : ''}" data-group="${g}">${short || t}</button>`).join('') : '');
+  }).join('');
+}
+
+const stage = document.getElementById('stage');
+stage.innerHTML = `
+  <nav class="acc" aria-label="Разделы Saby">
+    <div class="acc__logo">&#xe98a;</div><div class="acc__burger">&#xe91f;</div>
+    ${ACC.map(([c, t, y]) => `<div class="acc__it${t === 'Настр-ки' ? ' is-on' : ''}" style="top:${y}px"><i>&#x${c};</i>${t}</div>`).join('')}
+  </nav>
+  <span class="back"></span><h1 class="title">Продажи</h1>
+  <button type="button" class="undo" data-undo hidden>Отменить</button><button type="button" class="apply" data-apply>Применить${ic('e75e')}</button><div class="user">ЕК</div>
+  <button type="button" class="filter" data-filter aria-haspopup="menu"></button><button type="button" class="filter__x" data-setfilter="act" aria-label="Сбросить фильтр" hidden>×</button><div class="fmenu" role="menu" hidden></div><i class="ic24 menu-ic">&#xe67d;</i>
+  <div class="nav"></div><main class="card"></main>
+  <span class="round" style="top:633px">${ic('e636')}</span><span class="round" style="top:681px">${ic('e65d')}</span><span class="round round--help" style="top:729px">?</span>
+  <aside class="cp" aria-label="Карточка способа оплаты" hidden></aside>
+  <iframe class="emb" title="Карточка договора эквайринга" hidden></iframe>
+  <div class="modal" hidden></div>`;
+const $ = (q) => stage.querySelector(q);
+function render() {
+  $('.nav').innerHTML = navHTML();
+  $('.card').innerHTML = cardHTML();
+  $('.card').classList.toggle('card--tiles', inSplit());
+  // На «Первом входе» в прототипе нет «Применить» и «Активные»
+  // (на «Первом входе» появляются, когда есть что применить или восстановить)
+  const calm = S.view === 'first' && !isDel(), dirty = snap() !== base;
+  $('.apply').hidden = calm && !dirty;
+  $('.undo').hidden = !dirty;
+  $('.filter').hidden = calm && !Object.keys(S.deleted).length;
+  $('.filter').textContent = isDel() ? 'Удаленные' : 'Активные';
+  $('.filter').classList.toggle('filter--del', isDel());
+  $('.filter__x').hidden = !isDel();
+  $('.fmenu').hidden = true;
+}
+/* ---------- Карточки ---------- */
+Cards.mount($('.cp'), (id, i, title, points) => {
+  if (i >= raw(id).kids.length) connected(id, nextKid(id));
+  if (title) S.edited[keyOf(id, i)] = [title, points];
+  render();
+});
+/* Способ подключен из плитки: переходит в «Подключено», строка сразу раскрыта */
+function connected(id, k) { S.added[id] = [...(S.added[id] || []), k]; S.open.add(id); }
+
+/* ---------- Изменения: «Применить» и «Отменить» ---------- */
+const KEEP = ['edited', 'added', 'deleted', 'calc'];
+const snap = () => JSON.stringify({ ...Object.fromEntries(KEEP.map((k) => [k, S[k]])), cards: Cards.dump() });
+let base = snap();
+function undo() { const b = JSON.parse(base); KEEP.forEach((k) => { S[k] = b[k]; }); Cards.load(b.cards); render(); }
+function apply() {
+  const a = JSON.parse(base), b = JSON.parse(snap()), rows = new Map();   // способ → измененные строки
+  const diff = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => JSON.stringify(x[k]) !== JSON.stringify(y[k]));
+  const add = (id, i) => rows.set(id, [...(rows.get(id) || []), i]);
+  [diff(a.edited, b.edited), diff(a.deleted, b.deleted), diff(Object.fromEntries(a.cards), Object.fromEntries(b.cards))].flat().forEach((k) => { const [, id, i] = k.split('|'); add(id, +i); });
+  diff(a.added, b.added).forEach((id) => add(id, raw(id).kids.length - 1));
+  const names = [...rows.keys()].map((id) => raw(id).t).concat(JSON.stringify(a.calc) !== JSON.stringify(b.calc) ? ['Способы расчета'] : []);
+  if (!names.length) { ask({ text: 'Изменений пока нет' }); return; }
+  const pts = [...new Set([...rows].flatMap(([id, is]) => namesOf(id, is.map((i) => method(id).kids[i]).filter(Boolean))))];
+  ask({ text: `Настройки ${esc(names.join(', '))} будут применены`, sub: pts.length ? `для ${esc(pts.slice(0, 3).join(', '))}${pts.length > 3 ? `, еще ${pts.length - 3}` : ''}` : '', ok: () => { base = snap(); render(); } });
+}
+
+/* ---------- Окна ---------- */
+let onYes = null, back = null;
+function ask({ red, text, sub, yes, ok }) {
+  onYes = yes || ok || null; back = document.activeElement;
+  $('.modal').innerHTML = `<div class="warn${red ? ' warn--red' : ''}" role="alertdialog" aria-modal="true" aria-label="${text.replace(/<[^>]+>/g, ' ')}"><button type="button" class="warn__x" data-close aria-label="Закрыть">×</button><p>${nb(text)}</p>${sub ? `<small>${nb(sub)}</small>` : ''}<div class="warn__btns">${
+    yes ? '<button type="button" class="is-yes" data-yes>Да</button><button type="button" class="is-no" data-close>Нет</button>' : `<button type="button" ${ok ? 'data-yes' : 'data-close'}>ОК</button>`}</div></div>`;
+  $('.modal').hidden = false; $('.warn__btns button:last-child').focus({ preventScroll: true });
+}
+function closeAsk() { $('.modal').hidden = true; onYes = null; if (back && back.isConnected) back.focus({ preventScroll: true }); }
+function askDelete(id, i) {
+  const contract = ['term', 'credit', 'qr', 'qrt', 'net'].includes(id);
+  ask({ red: 1, text: contract ? 'Договор будет удален.<br>Продолжить?' : 'Удаление', sub: contract ? '' : 'Способ оплаты пометить как «Удаленный» и не использовать?', yes: () => { S.deleted[keyOf(id, i)] = true; render(); } });
+}
+function filterMenu() {
+  const m = $('.fmenu'); if (!m.hidden) { m.hidden = true; return; }
+  m.innerHTML = [['act', 'Активные'], ['del', 'Удаленные']].map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${S.filter === v}" class="fmenu__i${S.filter === v ? ' is-on' : ''}" data-setfilter="${v}">${t}</button>`).join('') + '<button type="button" class="fmenu__x" data-fmclose aria-label="Закрыть">×</button>';
+  m.hidden = false; m.querySelector('.is-on').focus({ preventScroll: true });
+}
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('.modal').hidden) closeAsk(); else $('.fmenu').hidden = true; });
+
+const emb = $('.emb');
+/* Терминал, QR-код и интернет-платежи — компонент «ДОГОВОР» из демо эквайринга */
+const CONTRACT = { term: 'терминал_просмотр', qr: 'просмотр карточки', qrt: 'просмотр карточки', net: 'интернет_просмотр' };
+let pending = null;   // способ, который подключают из плитки
+const openStep = (step) => { emb.src = `contract.html#${encodeURIComponent(step)}`; emb.hidden = false; };
+/* Пример для новой строки: первый, которого еще нет в списке */
+const nextKid = (id) => { const has = method(id).rows.map(([k]) => k[0]); return METHODS[id].kids.find((k) => !has.includes(k[0])) || METHODS[id].kids[0]; };
+function connect(id, step) {
+  if (calcOf(step)) { S.calc[calcOf(step)] = !S.calc[calcOf(step)]; render(); return; }   // настройка без карточки: клик включает и выключает
+  if (!step) { Cards.open(id, raw(id).kids.length, nextKid(id), S.view, true); return; }
+  pending = id; openStep(step);
+}
+function openCard(id, i) {
+  const k = method(id).kids[i];
+  if (!CONTRACT[id]) { Cards.open(id, i, raw(id).kids[i], S.view); return; }
+  const q = new URLSearchParams({ bank: k[1], company: k[2] === 2 ? 'Мили' : k[0], point: k[2] === 2 ? k[0] : '' });
+  emb.src = `contract.html?${q}#${encodeURIComponent(CONTRACT[id])}`; emb.hidden = false;
+}
+function closeCards() { Cards.close(); emb.hidden = true; emb.removeAttribute('src'); pending = null; }
+addEventListener('message', (e) => {
+  if (e.source !== emb.contentWindow || !e.data || e.data.from !== 'contract') return;
+  if (e.data.type === 'close') closeCards();
+  if (e.data.type === 'connected' && pending && pending.replace('qrt', 'qr') === e.data.id) { const id = pending; pending = null; const has = method(id).rows.map(([k]) => k[0]); connected(id, [['Мили', 'Инори', 'Аксиома', 'Компания Тензор'].find((n) => !has.includes(n)) || 'Мили', 'Альфа-Банк', 1]); render(); }   // компания, которой еще нет в списке
+});
+
+const flip = (set, id) => (set.has(id) ? set.delete(id) : set.add(id));
+stage.addEventListener('click', (e) => {
+  if (e.target.closest('.cp')) return;
+  const b = e.target.closest('button');
+  if (!$('.fmenu').hidden && !(b && ('filter' in b.dataset || $('.fmenu').contains(b)))) $('.fmenu').hidden = true;
+  if (!b) return;
+  const d = b.dataset, pos = (v) => { const [id, i] = v.split(':'); return [id, +i]; };
+  if (d.del) { askDelete(...pos(d.del)); return; }
+  if (d.restore) { const [id, i] = pos(d.restore); ask({ text: 'Сделать способ оплаты активным?', yes: () => { delete S.deleted[keyOf(id, i)]; render(); } }); return; }
+  if (d.pick) { openStep(START[pos(d.pick)[0]]); return; }
+  if ('yes' in d) { const f = onYes; closeAsk(); f(); return; }
+  if ('undo' in d) { undo(); return; }
+  if ('apply' in d) { apply(); return; }
+  if ('filter' in d) { filterMenu(); return; }
+  if ('fmclose' in d) { $('.fmenu').hidden = true; return; }
+  if (d.setfilter) { S.filter = d.setfilter; S.closed.clear(); $('.card').scrollTop = 0; render(); $('.filter').focus({ preventScroll: true }); return; }
+  if (d.kid) { const [id, i] = d.kid.split(':'); openCard(id, +i); return; }
+  if ('connect' in d) { connect(d.connect, d.step); return; }
+  if ('close' in d) { closeAsk(); return; }
+  if (d.row) flip(isDel() ? S.closed : S.open, d.row);
+  else if (d.fold) flip(S.closed, d.fold);
+  else if ('navfold' in d) S.navOpen = !S.navOpen;
+  else if ('group' in d) { S.group = d.group || null; $('.card').scrollTop = 0; }
+  else if (d.calc === '0') { ask({ red: 1, text: 'Нельзя отменить полный расчет' }); return; }   // полный расчет снять нельзя
+  else if (d.calc) S.calc[d.calc] = !S.calc[d.calc];
+  render();
+  const sel = Object.entries(d).map(([k, v]) => `[data-${k}="${v}"]`).join('');
+  if (sel) stage.querySelector('button' + sel)?.focus({ preventScroll: true });
+});
+
+/* ---------- Рамка и панель справа ---------- */
+const frame = DemoFrame.mount({
+  stage, width: 1024, height: 768,
+  devices: [{ id: 'laptop', icon: 'laptop', label: 'Ноутбук', size: '1024х768', name: 'ноутбук' }],
+  links: [
+    { title: 'Прототип Axure', href: 'https://axure.tensor.ru/saby_business/f_способы_оплаты.html' },
+    { title: 'Демо «Онлайн-оплата в SabyDocs»', href: '../online-payments/' },
+  ],
+  team: [{ label: 'Design:', name: '--' }, { label: 'Develop:', name: '--' }],
+});
+const scen = document.createElement('div');
+scen.className = 'df-card df-card--scen';
+const PANEL = [
+  ['view', 'Представление', Object.entries(VIEWS).map(([id, v]) => [id, v.t])],
+  ['menu', 'Вариант меню', [['proto', 'Как в прототипе'], ['groups', 'По трем группам']]],
+  ['back', '«Можно подключить»', [['on', 'С подложкой'], ['off', 'Без подложки']]],
+];
+function panel() {
+  scen.innerHTML = PANEL.filter(([a]) => a !== 'back' || S.menu === 'groups').map(([a, title, items]) => `<div class="df-group">${title}</div><div class="df-options" role="radiogroup" aria-label="${title}">${items.map(([v, t]) =>
+    `<button class="df-radio${S[a] === v ? ' is-on' : ''}" type="button" role="radio" aria-checked="${S[a] === v}" data-axis="${a}" data-val="${v}"><span class="df-radio__box"></span><span class="df-radio__text">${t}</span></button>`).join('')}</div>`).join('');
+}
+scen.addEventListener('click', (e) => {
+  const b = e.target.closest('.df-radio'); if (!b) return;
+  S[b.dataset.axis] = b.dataset.val;
+  if (b.dataset.axis === 'back') { panel(); render(); return; }   // только вид: подключенное и открытая группа не сбрасываются
+  if (b.dataset.axis === 'menu') S.group = null;
+  closeCards(); S.added = {}; S.edited = {}; S.deleted = {}; S.filter = 'act'; Cards.load([]); S.open.clear(); S.closed.clear(); S.calc = [true, false, false]; $('.modal').hidden = true; $('.card').scrollTop = 0; base = snap();
+  panel(); render();
+});
+frame.panel.querySelector('.df-panel__top').append(scen);
+panel(); render();
+const sticker = document.createElement('div'); sticker.className = 'demo-sticker';
+sticker.innerHTML = '<span class="demo-sticker__st">Демо не согласовано</span><div class="demo-sticker__t">Настройки способов оплаты, v0.58</div>';
+frame.panel.querySelector('.df-team').before(sticker);
+</script>
+</body>
+</html>
