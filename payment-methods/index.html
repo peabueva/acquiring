@@ -418,7 +418,7 @@ function groupHTML(g) {
 function allHTML(calc) {
   const pos = (id) => { const g = METHODS[id].g; return GROUPS.findIndex((x) => x[0] === g) * 100 + TILES[g].findIndex((t) => t[0] === id); };
   const on = idsNow().sort((a, b) => pos(a) - pos(b)).map((id) => methRow(METHODS[id].g)(id)).join(''), src = asSrc() && idsNow().length;
-  const free = GROUPS.map(([g, t, short]) => [g, (short || t).replace(' расчетов', ''), TILES[g].filter((x) => !calcOf(x[4]) && !tileOn(x[0], x[4]))]).filter((x) => x[2].length);
+  const free = GROUPS.map(([g, t, short]) => [g, (short || t).replace(' расчетов', '').replace('Онлайн-оплата', 'Онлайн'), TILES[g].filter((x) => !calcOf(x[4]) && !tileOn(x[0], x[4]))]).filter((x) => x[2].length);
   const cur = free.find(([g]) => g === S.cat) || free[0];   // в категории все подключено — ее вкладки нет
   const seg = free.length > 1 ? `<div class="tumbler" role="radiogroup" aria-label="Категории способов оплаты">${free.map(([g, t]) => `<button type="button" class="tumbler__item${g === cur[0] ? ' is-selected' : ''}" role="radio" aria-checked="${g === cur[0]}" data-cat="${g}"><span class="tumbler__caption">${t}</span></button>`).join('')}</div>` : '';
   return (src ? `<section class="src">${srcHTML()}</section>` : on ? `<section class="on">${on}</section>` : '') + `<section class="on"><h2 class="on__h">Способы расчета</h2>${calc}</section>`
@@ -630,7 +630,7 @@ scen.addEventListener('click', (e) => {
 frame.panel.querySelector('.df-panel__top').append(scen);
 panel(); render();
 const sticker = document.createElement('div'); sticker.className = 'demo-sticker';
-sticker.innerHTML = '<span class="demo-sticker__st">Демо не согласовано</span><div class="demo-sticker__t">Настройки способов оплаты, v0.71</div>';
+sticker.innerHTML = '<span class="demo-sticker__st">Демо не согласовано</span><div class="demo-sticker__t">Настройки способов оплаты, v0.72</div>';
 frame.panel.querySelector('.df-team').before(sticker);
 </script>
 </body>
