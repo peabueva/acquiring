@@ -57,8 +57,6 @@ const Cards = (() => {
     credit: { head: 'Банковский кредит', ic: () => 'ebad', bank: 1, set: [F.goods], docs: [CLOSE, F.stock] },
     cert: { head: 'Электронные сертификаты (491-ФЗ)', ic: () => 'e732', company: 'Мили', set: [F.admin, F.goods], docs: [CLOSE, F.stock, F.money],
       init: (k) => ({ title: 'Электронный сертификат', points: [k[0]] }) },
-    acc: { head: 'Оплата на р/счет от юр. лица', ic: () => 'ea93', legal: 1, set: [F.goods], docs: ['Документы по итогам смены', with_(F.stock, 'Выставим реализацию на юр. лицо')],
-      init: () => ({ title: 'Ромашка', legal: 'Ромашка, ООО', stock: 'реализация', points: ['Ресторан Мили'] }) },
     custom: { head: 'Безналичные', ic: () => 'e915', sync: 1, set: [F.admin, F.goods], docs: [CLOSE, F.stock, F.money] },
     free: { head: 'Без оплаты (списание)', ic: () => 'ea35', sync: 1, set: [with_(['admin', 'Подтверждение администратора', YES], 'Ввод пин-кода сотрудника для оплаты'), F.goods],
       docs: [CLOSE, ['money', 'Движение денег', WRITEOFF]], init: () => ({ money: 'списание не выбрано' }), all: 'Для всех точек продаж' },

@@ -687,7 +687,7 @@
   .stage { background: transparent !important; box-shadow: none !important; }
   #page { display: none !important; }
 </style>
-<style>/* встраивание в SabyDocs: этих настроек нет */ .cblock:has([data-smenu="acc"]), .cblock--fee, .cblock--list:has([data-add="cash"]) { display: none; }</style>
+<style>/* встраивание в SabyDocs: этих настроек нет */ .cblock:has([data-smenu="acc"]), .cblock--fee, .cblock--list:has([data-add="cash"]) { display: none; } .crumb__company { display: none; }</style>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -1672,16 +1672,50 @@ const logoOf = (n) => '../img/banks/' + (LOGO[n] || BANK_LOGO[n] || 'alfa.svg');
   const f = STATES[id];
   STATES[id] = () => { const h = f(); return BANK === 'Альфа-Банк' ? h : h.split('Альфа-Банк').join(BANK).split('../img/banks/alfa.svg').join(logoOf(BANK)); };
 });
+// «Наши партнеры»: ЮKassa — первой; в выборе типа — «QR-код», как в SabyDocs
+['интернет', 'QRкод'].forEach((id) => {
+  const f = STATES[id];
+  STATES[id] = () => f().replace(/(<div class="banks">)([\s\S]*?)(\s*<button class="bank"[^>]*>\s*<img[^>]*>ЮKassa<\/button>)/, '$1$3$2');
+});
+{ const f = STATES['по эквайеру_выбор типа']; STATES['по эквайеру_выбор типа'] = () => f().split('QR-код СБП').join('QR-код'); }
 const METHOD_OF = (id) => /QR|СБП|карточк/.test(id) ? 'qr' : 'internet';
 const post = (msg) => parent.postMessage(Object.assign({ from: 'contract', bank: BANK, method: METHOD_OF(current) }, msg), '*');
 const SKIP_CO = { 'интернет_компания': 'пустая _интернет', 'QRкод_компания': 'пустая_СБП', 'кассовая ссылка_компании': 'пустая_СБП', 'сохранение_выбор компании': 'пустая_СБП' };
+/* Кассы: блок в карточке договора — как «Точки продаж». Чеки при оплате от физлиц */
+const KKT_OF = { saby: 'Касса в Saby', cloud: 'Облачная касса ЮKassa' };
+const KK = EMBQ.get('kkt') ? [KKT_OF[EMBQ.get('kkt')]] : [];
+SMENU.kkt = () => [['Касса в Saby', 'Своя касса, подключенная в Saby'], ['Облачная касса ЮKassa', 'Покупать кассу не нужно — чеки регистрирует ЮKassa']].filter(([t]) => !KK.includes(t));
+SMENU_W.kkt = 300;
+const KK_EDIT = { 'просмотр карточки': 'заполненная карточка', 'интернет_просмотр': 'интернет_заполненная' };
+const KK_CARDS = ['пустая_СБП', 'заполненная карточка', 'просмотр карточки', 'пустая _интернет', 'интернет_заполненная', 'интернет_просмотр'];
+function kkBlock(view) {
+  const plus = KK.length < 2 ? `<button class="plus" type="button" title="Добавить" data-smenu="kkt" data-kk="1">&#xEADD;</button>` : '';
+  return `<div class="cblock cblock--list cblock--kkt">
+      <div class="cblock__title">Кассы ${plus}</div>
+      ${KK.map((n, i) => `<div class="term-row"><span>${n}</span>${view ? '' : `<button class="term-row__del" type="button" title="Удалить" data-kkdel="${i}">&#xE65C;</button>`}</div>`).join('')}
+      ${KK.length ? '' : '<div class="cblock__desc">Нужны, чтобы регистрировать чеки при оплате от физлиц</div>'}</div>`;
+}
 const _render = render;
 render = function (id) {
-  if (id === 'Первый вход') { post({ type: 'close', state: current }); return; }   // крестик — закрыть компонент
+  if (SEL.kkt) { if (!KK.includes(SEL.kkt)) KK.push(SEL.kkt); SEL.kkt = ''; }
+  if (id === 'Первый вход') { post({ type: 'close', state: current, kkt: KK.length }); return; }   // крестик — закрыть компонент
   if (/^тип/.test(id)) { post({ type: 'back', to: id }); return; }   // «назад» к стартовому экрану — экран SabyDocs
   if (SKIP_CO[id]) id = SKIP_CO[id];   // из документа подключаем одну компанию — шага «Выберите компанию» нет
   _render(id);
+  if (KK_CARDS.includes(current)) {   // блок «Кассы» — после блока банка
+    const first = screen.querySelector('.cblocks > .cblock');
+    if (first) first.insertAdjacentHTML('afterend', kkBlock(!!KK_EDIT[current]));
+  }
 };
+stage.addEventListener('click', (e) => {
+  const d = e.target.closest('[data-kkdel]');
+  if (d) { e.stopImmediatePropagation(); KK.splice(+d.dataset.kkdel, 1); render(current); return; }
+  const p = e.target.closest('[data-kk]');
+  if (p && KK_EDIT[current]) {   // в просмотре «+» переводит карточку в редактирование и сразу открывает меню
+    e.stopImmediatePropagation(); render(KK_EDIT[current]);
+    const np = screen.querySelector('[data-kk]'); if (np) openSmenu(np);
+  }
+}, true);
 // В демо эквайринга ссылки есть только у Альфа-Банка: любой банк ведёт туда же, куда Альфа-Банк. ЮKassa — в мастер заявки SabyDocs.
 stage.addEventListener('click', (e) => {
   const b = e.target.closest('.bank'); if (!b) return;

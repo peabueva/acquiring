@@ -162,6 +162,7 @@
   .ic-img { width: 24px; height: 24px; display: block; }
   .menu-item__text { flex: 1 1 0; min-width: 0; padding: 7px 0 6px; display: flex; flex-direction: column; gap: 2px; }
   .menu-item__title { font-size: 16px; letter-spacing: -.2115px; }
+  .req-back { margin-right: 12px; color: var(--text-label_text-color); }
   .menu-item__desc { font-size: 12px; letter-spacing: -.1692px; color: var(--text-unaccented_text-color); }
   .pins .menu-item[data-pin]::after { right: 24px; }
   .methods { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
@@ -299,6 +300,10 @@
   .dlg__x { all: unset; cursor: pointer; margin-left: auto; color: var(--icon-secondary_icon-color); }
   .dlg__body { padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 8px; }
   .dlg .pm { padding: 12px 16px; }
+  .dlg__warn { display: flex; align-items: flex-start; gap: 8px; padding: 12px 16px; border-radius: 12px; background: #FFF4E5; border: 1px solid #FFC88A; font-size: 14px; line-height: 20px; color: var(--text-label_text-color); }
+  .dlg__warn b { color: var(--text-color, #313E78); font-weight: 600; }
+  .dlg__warn .ic24 { color: #F29D38; flex: none; }
+  .dlg__warn .link { margin-left: auto; flex: none; white-space: nowrap; }
   .dlg__cap { margin-top: 4px; font-size: 14px; color: var(--text-label_text-color); }
 
   /* Окно «Подключение к ЮKassa» (Figma диалог_подключить Юкассу? 500×286) */
@@ -377,11 +382,12 @@ const LOGO_EXTRA = { 'Любой банк': 'anybank.svg', 'Saby': 'saby.svg', '
 const PARTNERS_MAIN = ['Альфа-Банк','Газпромбанк','Модульбанк','PayAnyWay','Промсвязьбанк','PayKeeper','Райффайзен Банк','Сбер','Т-Банк','Уралпромбанк'];
 const ACQ_OTHER = { 'Т-Банк': 'Т-Банк — в прототипе ведёт на другой экран', 'Saby': 'Saby — в прототипе ведёт на другой экран', 'Любой банк': 'Любой банк — в прототипе ведёт на другой экран' };
 const bankFile = (n) => LOGO_EXTRA[n] || (ACQUIRERS.find(([x]) => x === n) || ACQUIRERS[0])[1];
-const acqBtn = (n) => `<button class="bank" type="button" data-bank="${n}" ${ACQ_OTHER[n] ? `data-toast="${ACQ_OTHER[n]}"` : `data-go="${n === 'ЮKassa' ? 'type' : 'emb:по эквайеру_выбор типа'}"`}${pin(n === 'Альфа-Банк')}><img src="${BANKS + bankFile(n)}" alt="">${n}</button>`;
+const acqBtn = (n) => `<button class="bank" type="button" data-bank="${n}" ${ACQ_OTHER[n] ? `data-toast="${ACQ_OTHER[n]}"` : `data-go="${n === 'ЮKassa' ? 'type' : QR_ONLY.includes(n) ? 'next:qr' : NET_ONLY.includes(n) ? 'next:internet' : 'emb:по эквайеру_выбор типа'}"`}${pin(n === 'Альфа-Банк')}><img src="${BANKS + bankFile(n)}" alt="">${n}</button>`;
+const QR_ONLY = ['Русский стандарт', 'Точка'], NET_ONLY = ['Сбер корпорациям', 'Cloud Payments'];
 const acqGroup = (t, list) => `<h2 class="caption caption--acq">${t}</h2><div class="banks">${list.map(acqBtn).join('')}</div>`;
 const isYK = () => S.bank === 'ЮKassa';
 const bankLogo = () => `<div class="yk-logo"><img src="${BANKS + bankFile(S.bank)}" alt="">${S.bank}</div>`;
-const METHOD_NAME = { internet: 'Интернет-платежи', qr: 'Оплата по QR-коду' };
+const METHOD_NAME = { internet: 'Интернет-платежи', qr: 'QR-код' };
 
 /* Состояние сценария */
 const AX = { setup: 'doc', acq: 'first', master: 'list', ways: 'one' };
@@ -394,6 +400,8 @@ const S = {
   step: { pay: 'internet', kkt: 'phys', acq: 'ЮKassa' },
   card: { note: '', shop: '241079', receipts: false, view: false },
   req: { site: '' },
+  kktOk: true,           // в договоре есть касса для чеков; false — подсвечиваем в окне «Прием онлайн-оплат»
+  kktWant: null,         // что выбрали в пошаговом варианте
 };
 
 /* ---------- Разметка ---------- */
@@ -437,13 +445,13 @@ const SCREENS = {
   /* «эквайеры»: плашки партнеров (логотипы — из демо эквайринга) */
   'start-acq': () => panel(602, startHead('start-acq') + `<div class="ov__body">
       ${acqGroup('Интернет-платежи и QR-код СБП', [...PARTNERS_MAIN, 'ЮKassa', 'Saby'])}
-      ${acqGroup('Только QR-код СБП', ['Русский стандарт', 'Точка'])}
-      ${acqGroup('Только интернет-платежи', ['Сбер корпорациям', 'Cloud Payments'])}</div>`),
+      ${acqGroup('Только QR-код СБП', QR_ONLY)}
+      ${acqGroup('Только интернет-платежи', NET_ONLY)}</div>`),
 
   /* Пошаговый вариант (Figma ДОГОВОР 1485:50115): способ → тип кассы → эквайер */
   'start-steps': () => {
     const st = S.step;
-    const kktHint = st.kkt === 'phys' ? 'Нужно покупать кассу и фискальный накопитель' : `Чеки регистрирует ${st.acq} — касса не нужна`;
+    const kktHint = st.kkt === 'phys' ? 'Своя касса в Saby — после подключения оплаты подскажем, как ее добавить' : 'Чеки регистрирует облачная касса ЮKassa — покупать кассу не нужно';
     const payHint = st.pay === 'internet' ? 'Принимайте оплату на сайте, по ссылке или в виджетах онлайн-записи' : 'Покупатель сканирует код и платит в приложении банка';
     return panel(602, `<header class="head"><h1 class="head__title">Начните прием оплаты</h1></header><div class="ov__body">
       <div class="card stepc"><div class="stepc__row">1. Способ оплаты ${tumbler([['internet', 'интернет-платежи'], ['qr', 'QR-код']], st.pay, 'pay')}</div><div class="stepc__hint">${payHint}</div></div>
@@ -458,7 +466,7 @@ const SCREENS = {
       <div class="backrow"><button type="button" class="back back--size-4xl back--color-default back--icon-primary" data-go="start-acq"><span class="back__icon"></span><span class="back__caption">Выберите тип эквайринга</span></button></div>
       <div class="ov__body"><div class="methods">
         ${method(IC.internet, 'Интернет-платежи', 'Онлайн-оплата картами на сайтах', 'next:internet', 1)}
-        ${method(IC.qr, 'QR-код СБП', 'Оплата по QR-коду или через приложение банка', 'next:qr')}
+        ${method(IC.qr, 'QR-код', 'Оплата по QR-коду или через приложение банка', 'next:qr')}
       </div></div>`),
 
   /* Заявка на подключение (Figma Договор_Юкасса 2–6) */
@@ -484,7 +492,7 @@ const SCREENS = {
 
 const pm = (k, sub, p, title) => `<div class="pm" data-go="${sub === S.bank && !isYK() ? 'emb:' + (k === 'qr' ? 'просмотр карточки' : 'интернет_просмотр') : 'card-view'}"${pin(p)}><i class="pm__ic ic24">${IC[k]}</i><div style="flex:1"><div class="pm__t">${title || METHOD_NAME[k]}</div><div class="pm__d">${sub}</div></div><span class="status">включен</span></div>`;
 const chip = (k, t, p) => `<button class="chip" type="button" data-chip="${k}"${pin(p)}><i class="ic24">${IC[k]}</i>${t}</button>`;
-const methodCrumb = () => `<span>${S.method === 'qr' ? 'QR-код СБП' : 'Интернет-платежи'}</span><span>Мили</span>`;
+const methodCrumb = () => `<span>${METHOD_NAME[S.method] || METHOD_NAME.qr}</span>`;   // из документа — одна компания, ее имя не показываем
 
 function reqScreen(n) {
   const steps = ['Адрес вашего сайта', 'Данные о компании', 'Данные руководителя', 'Контактное лицо', 'Отправить на проверку'];
@@ -516,9 +524,9 @@ function reqScreen(n) {
     return '';
   }).join('');
   const future = steps.map((t, i) => i + 1 > n ? `<div class="rstep rstep--future"><b>${i + 1}</b>${t}</div>` : '').join('');
-  const next = n < 5 ? `<button class="btn-out" type="button" data-go="req${n + 1}"${pin(1)}>Далее</button>` : `<button class="btn-out" type="button" data-go="sent"${pin(1)}>Отправить заявку</button>`;
+  const next = (n > 1 ? `<button class="link req-back" type="button" data-go="req${n - 1}" style="margin-right:16px;color:var(--text-label_text-color)">Назад</button>` : '') + (n < 5 ? `<button class="btn-out" type="button" data-go="req${n + 1}"${pin(1)}>Далее</button>` : `<button class="btn-out" type="button" data-go="sent"${pin(1)}>Отправить заявку</button>`);
   return panel(602, `<div class="crumb crumb--r">${methodCrumb()}<button class="save-btn" type="button" style="margin-left:0" title="Сохранить" data-toast="Черновик заявки сохранен">&#xE75E;</button></div>
-    <h1 class="req__title">Заявка на подключение <small>15 фев</small></h1><div class="req__ul"></div>
+    <h1 class="req__title">Заявка на подключение <small>шаг ${n} из 5</small></h1><div class="req__ul"></div>
     ${bankLogo()}
     <div class="ov__body"><div class="req">${rows}</div><div class="req-next">${next}</div>${future ? `<div style="padding-left:16px">${future}</div>` : ''}</div>`, ICONS_REQ);
 }
@@ -549,7 +557,7 @@ function sendHTML() {
   let more = '';
   if (S.sendExp) {
     if (AX.acq === 'on') more = `<div class="ways"><div class="ways__head">Способы оплаты <button class="plus" type="button" title="Добавить способ" data-act="wmenu"${pin(1)}></button></div>
-        <div class="ways__row">${sw(true, 'data-act="way-off"')}Оплата по QR-коду <small>${S.bank}</small></div></div>`;
+        <div class="ways__row">${sw(true, 'data-act="way-off"')}${METHOD_NAME[S.method] || METHOD_NAME.qr} <small>${S.bank}</small></div></div>`;
     else if (AX.acq === 'first') more = `<div class="ways"><div class="ways__head">Способы оплаты <button class="plus" type="button" title="Добавить способ" data-act="wmenu"></button></div>
         <div class="ways__hint">${sw(false, 'data-act="way-on"')}<span>Подключите онлайн-оплату — клиент сможет в один клик оплатить счет, реализацию и другие документы, отправленные по ссылке или через ЭДО</span></div></div>`;
     else more = `<div class="send__more"><div class="send__cap2" data-pin style="width:max-content;padding-left:12px">Можно подключить</div>
@@ -565,11 +573,11 @@ function sendHTML() {
       <div class="send__doc"><span class="chk is-on"></span><span class="xml">xml</span>Счет-фактура и УПД 08.07.26 № 82 = 161 5</div>
       <div class="send__doc"><span class="chk is-on"></span><span class="xml">xml</span>Уведомление об отгрузке 08.07.26 № 82 =</div>
       <div class="send__links"><button class="dd" type="button" data-toast="Что подписать — в демо не входит">Что подписать?</button>
-        <button class="dd${S.sendExp ? ' is-open' : ''}" type="button" data-act="send-exp"${pin(1)}>Настроить прием оплат</button></div>
+        <button class="dd${S.sendExp ? ' is-open' : ''}" type="button" data-act="send-exp"${pin(1)}>Настроить прием онлайн-оплат</button></div>
       ${more}
     </div>
     ${S.wmenu ? `<div class="wmenu" style="left:150px;top:${AX.acq === 'on' ? 372 : 352}px"><button class="x28" type="button" data-act="wmenu-x" aria-label="Закрыть"></button>
-      <div class="wmenu__it" data-go="pick:qr"><i class="ic24">${IC.qr}</i><div><div class="wmenu__t">Оплата по QR-коду</div><div class="wmenu__d">Оплата по QR-коду, NFC или СБП — быстро и без ввода данных карты. Комиссия 0,4–0,7%</div></div></div>
+      <div class="wmenu__it" data-go="pick:qr"><i class="ic24">${IC.qr}</i><div><div class="wmenu__t">QR-код</div><div class="wmenu__d">Оплата по QR-коду, NFC или СБП — быстро и без ввода данных карты. Комиссия 0,4–0,7%</div></div></div>
       <div class="wmenu__it" data-go="pick:internet"><i class="ic24">${IC.internet}</i><div><div class="wmenu__t">Интернет-платежи</div><div class="wmenu__d">Оплата банковскими картами на сайте и по ссылке, а так же через виджеты онлайн-записи</div></div></div></div>` : ''}
   </div>`;
 }
@@ -579,8 +587,10 @@ function dlgHTML() {
   const both = AX.ways !== 'one';
   return `<div class="dlg" role="dialog" aria-label="Прием онлайн-оплат">
     <div class="dlg__head">Прием онлайн-оплат <button class="plus" type="button" title="Подключить способ оплаты" data-go="start"${pin(1)}></button><button class="dlg__x" type="button" data-act="close" title="Закрыть"><i class="ic24">&#xE66C;</i></button></div>
-    <div class="dlg__body">${both ? pm('internet', S.bank) : ''}${pm('qr', S.bank, 1)}
-      ${both ? '' : `<div class="dlg__cap">Можно подключить</div><div class="chips">${chip('internet', 'Интернет-платежи')}</div>`}</div></div>`;
+    <div class="dlg__body">${both ? pm('internet', S.bank) + pm('qr', S.bank, 1) : pm(S.method, S.bank, 1)}
+      ${S.kktOk ? '' : `<div class="dlg__warn"><i class="ic24">&#xE64B;</i><div><b>Подключите кассу</b><br>Для приема оплаты от физлиц нужно регистрировать чеки</div>
+        <button class="link" type="button" data-go="${isYK() ? 'card-edit' : 'emb:' + (S.method === 'qr' ? 'заполненная карточка' : 'интернет_заполненная')}">Подключить</button></div>`}
+      ${both ? '' : `<div class="dlg__cap">Можно подключить</div><div class="chips">${S.method === 'qr' ? chip('internet', 'Интернет-платежи') : chip('qr', 'QR-код')}</div>`}</div></div>`;
 }
 
 function informerHTML() {
@@ -619,10 +629,10 @@ function goTo(to) {
   if (!to) return;
   if (to.startsWith('toast:')) return toast(to.slice(6));
   if (to.startsWith('pick:')) { S.method = to.slice(5); return openContract(S.method === 'qr' ? 'QRкод' : 'интернет'); }
-  if (to.startsWith('next:')) { S.method = to.slice(5); if (!isYK()) return openContract(S.method === 'qr' ? 'пустая_СБП' : 'пустая _интернет'); to = 'yk:' + S.method; }
+  if (to.startsWith('next:')) { S.method = to.slice(5); S.kktWant = S.screen === 'start-steps' ? S.step.kkt : null; if (!isYK()) return openContract(S.method === 'qr' ? 'пустая_СБП' : 'пустая _интернет'); to = 'yk:' + S.method; }
   if (to.startsWith('emb:')) return openContract(to.slice(4));
   embEl.hidden = true;
-  if (to.startsWith('yk:')) { S.method = to.slice(3); S.wmenu = false; modalEl.innerHTML = YK_DIALOG(); modalEl.hidden = false; return; }
+  if (to.startsWith('yk:')) { S.method = to.slice(3); if (S.kktWant === 'cloud') S.card.receipts = true; S.wmenu = false; modalEl.innerHTML = YK_DIALOG(); modalEl.hidden = false; return; }
   modalEl.hidden = true; modalEl.innerHTML = '';
   if (to === 'start') S.bank = 'ЮKassa';
   if (to === 'start' && AX.master === 'steps' && AX.acq !== 'on') to = 'start-steps';
@@ -636,7 +646,7 @@ function openContract(state) {
   modalEl.hidden = true; modalEl.innerHTML = '';
   S.screen = 'emb'; S.send = false; S.wmenu = false; render();
   const pins = stage.classList.contains('pins') ? 1 : 0;
-  embEl.src = `contract.html?bank=${encodeURIComponent(isYK() ? 'Альфа-Банк' : S.bank)}&pins=${pins}#${encodeURIComponent(state)}`;
+  embEl.src = `contract.html?bank=${encodeURIComponent(isYK() ? 'Альфа-Банк' : S.bank)}&pins=${pins}${S.kktWant ? '&kkt=' + (S.kktWant === 'phys' ? 'saby' : 'cloud') : ''}#${encodeURIComponent(state)}`;
   embEl.hidden = false;
 }
 window.addEventListener('message', (e) => {
@@ -647,7 +657,8 @@ window.addEventListener('message', (e) => {
   if (m.type === 'yk') { S.bank = 'ЮKassa'; S.screen = 'doc'; render(); goTo('yk:' + S.method); return; }
   // закрыли карточку договора в просмотре — эквайринг подключен
   if (m.state === 'интернет_просмотр' || m.state === 'просмотр карточки') {
-    AX.acq = 'on'; S.bank = m.bank; toast('Онлайн-оплата подключена — доступна во всех документах организации');
+    AX.acq = 'on'; S.bank = m.bank; S.method = m.method || S.method; S.kktOk = !!m.kkt;
+    S.screen = 'conn'; render(); return;   // мини-окно с договорами: если касс нет — подсказываем подключить
   }
   S.screen = 'doc'; render();
 });
@@ -678,14 +689,14 @@ stage.addEventListener('click', (e) => {
     case 'cancel-req': toast('Заявка отменена'); S.screen = 'doc'; render(); break;
     case 'close':
       // Закрыли карточку подключенного договора — эквайринг подключен
-      if (S.screen === 'card-view') { AX.acq = 'on'; toast('Онлайн-оплата подключена — доступна во всех документах организации'); }
+      if (S.screen === 'card-view') { AX.acq = 'on'; S.kktOk = !!S.card.receipts; S.screen = 'conn'; render(); break; }
       S.screen = 'doc'; S.send = false; render(); break;
   }
 });
 stage.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.act === 'way-on') { t.checked = false; goTo('start'); return; }
-  if (t.dataset.act === 'way-off') { toast('Оплата по QR-коду отключена для этого документа'); return; }
+  if (t.dataset.act === 'way-off') { toast(`${METHOD_NAME[S.method] || METHOD_NAME.qr} — отключено для этого документа`); return; }
   if (t.dataset.f === 'receipts') S.card.receipts = t.checked;
 });
 stage.addEventListener('input', (e) => {

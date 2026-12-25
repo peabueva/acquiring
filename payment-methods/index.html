@@ -288,7 +288,6 @@ const METHODS = {
   cert: { g: 'other', ic: 'e732', t: 'Электронные сертификаты (491-ФЗ)', w: 'Мили', kids: [['Ресторан Мили', 'Сбербанк', 1]] },
   net: { g: 'online', ic: 'globe', t: 'Интернет-платежи', w: 'Компания Тензор, Мили',
     kids: [['Компания Тензор', 'Альфа-Банк', 1], ['Мили', 'Райффайзенбанк', 1], ...BANKS.slice(2)] },
-  acc: { g: 'other', ic: 'ea93', t: 'Оплата на р/счет от юр. лица', w: 'Компания Тензор', kids: [['Компания Тензор', 'Альфа-Банк', 1]] },
   custom: { g: 'other', ic: 'eb5f', t: 'Другой', w: 'Мили', kids: [['Статичный QR', 'Мили', 1]] },
   /* из статьи «Способы оплаты», в прототипе способов их нет; показываются только в «По трем группам» */
   nofisc: { g: 'other', ic: 'eab6', t: 'Нефискальные операции', w: 'Компания Тензор', kids: [['Нефискальные', 'Компания Тензор', 1]] },
@@ -299,7 +298,7 @@ const METHODS = {
 const VIEWS = {
   first: { t: 'Первый вход', cash: { w: 'Аксиома, Инори', plain: 1, kids: [['Наличные', 'Аксиома, Инори', 1, 'e641']] }, list: [], src: 1 },
   typical: { t: 'Типовое', list: ['term', 'qr'], over: { term: { t: 'Банковская карта', w: 'Компания Тензор, Мили&nbsp; (3)', kids: BANKS.slice(0, 2).concat(BANKS.slice(3, 4)) }, net: { kids: [['Компания Тензор', 'Альфа-Банк', 1], ['Мили', 'Райффайзенбанк', 1]] } }, extra: ['net'], skip: ['term'], src: 1, more: ['net'] },   // more — в общем разделе «По трем группам» добавлено к списку прототипа; extra — есть только в «По трем группам», skip — только в «Как в прототипе»
-  max: { t: 'Максимальное', list: ['term', 'book', 'deliv', 'qr', 'credit', 'cert', 'net', 'acc', 'custom', 'dolyami'], free: 1, extra: ['nofisc', 'salary', 'qrt'], skip: ['credit'], src: 1, more: ['qrt'] },   // src — в общем разделе верхняя часть как в прототипе
+  max: { t: 'Максимальное', list: ['term', 'book', 'deliv', 'qr', 'credit', 'cert', 'net', 'custom', 'dolyami'], free: 1, extra: ['nofisc', 'salary', 'qrt'], skip: ['credit'], src: 1, more: ['qrt'] },   // src — в общем разделе верхняя часть как в прототипе
 };
 /* Плитки пустой группы: [способ, иконка, название, описание, шаг в «ДОГОВОРЕ»]; без шага — карточка способа, calc:N — флажок из «Способов расчета» */
 const TILES_HEAD = { till: 'Начните принимать платежи', online: 'Начните принимать платежи', other: 'Настройте особые условия расчетов' };
@@ -317,7 +316,6 @@ const TILES = {
   ],
   other: [
     ['nofisc', 'eab6', 'Нефискальные операции', 'Продавайте за наличные без онлайн‑кассы. Saby учтет выручку и сформирует чек, но не передаст данные в ФНС'],
-    ['acc', 'ea93', 'Оплата на р/счет от юр. лица', 'Компания платит безналичным переводом, а Saby оформляет реализацию на юридическое лицо'],
     ['free', 'ea35', 'Без оплаты', 'Выдавайте товары бесплатно, например спецодежду сотрудникам. Saby оформит списание и не включит их в выручку'],
     ['cert', 'e732', 'Сертификат СФР', 'Принимайте электронные сертификаты за средства реабилитации. В карточке товара укажите код ТРУ'],
     ['salary', 'ea4c', 'Оплата под зарплату', 'Сотрудник получает товар сразу, а оплату удержат из зарплаты. Saby посчитает сумму таких покупок'],
@@ -379,7 +377,7 @@ function method(id) {
   return m;
 }
 /* Компании и точки строк: у договоров это название строки, у остальных — правая колонка */
-const namesOf = (id, kids) => [...new Set(kids.flatMap((k) => (['term', 'credit', 'net', 'qr', 'qrt', 'acc', 'cert'].includes(id) ? [k[0]] : k[1].split(', '))))];
+const namesOf = (id, kids) => [...new Set(kids.flatMap((k) => (['term', 'credit', 'net', 'qr', 'qrt', 'cert'].includes(id) ? [k[0]] : k[1].split(', '))))];
 /* Есть ли что показать под текущим фильтром */
 const shown = (id) => { const m = method(id); return !m.kids || m.plain ? !isDel() : m.rows.length > 0; };
 const act = (name, id, i, code, title, cls = '') => `<button type="button" class="${cls}" data-${name}="${id}:${i}" title="${title}" aria-label="${title}">${ic(code)}</button>`;
@@ -656,7 +654,7 @@ scen.addEventListener('click', (e) => {
 frame.panel.querySelector('.df-panel__top').append(scen);
 panel(); render();
 const sticker = document.createElement('div'); sticker.className = 'demo-sticker';
-sticker.innerHTML = '<span class="demo-sticker__st">Демо не согласовано</span><div class="demo-sticker__t">Настройки способов оплаты, v0.97</div>';
+sticker.innerHTML = '<span class="demo-sticker__st">Демо не согласовано</span><div class="demo-sticker__t">Настройки способов оплаты, v0.98</div>';
 frame.panel.querySelector('.df-team').before(sticker);
 </script>
 </body>
